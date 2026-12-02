@@ -95,10 +95,18 @@ export default function ResultPage() {
   if (loading) return <div className="flex items-center justify-center" style={{ padding: 80 }}><Loader2 size={36} className="animate-spin" color="var(--primary)" /></div>;
   if (!result) return null;
 
-  const { assessment, assessment_confidence, assessment_explanation, assessment_reasons, stages, processing_time_ms, model_version, created_at } = result;
-  const prov = stages.provenance;
-  const meta = stages.metadata;
-  const ens = stages.ensemble;
+  const { assessment, assessment_confidence, assessment_explanation, assessment_reasons = [], processing_time_ms, model_version, created_at } = result;
+  const stages = result.stages ?? {
+    provenance: (result as any).provenance,
+    metadata: (result as any).metadata,
+    ensemble: (result as any).ensemble,
+  };
+  const prov = stages?.provenance;
+  const meta = stages?.metadata;
+  const ens = stages?.ensemble;
+  const imageUrl = (result as any).image_url as string | undefined;
+  const dgToken = localStorage.getItem('dg_token') || '';
+  const retentionPolicy = (result as any).retention_policy as string | undefined;
 
   const verdictClass = `verdict-${assessment}`;
 
@@ -127,6 +135,26 @@ export default function ResultPage() {
           </button>
         </div>
       </div>
+
+      {/* Stored Image Preview (when retention is not delete_immediately) */}
+      {imageUrl ? (
+        <div className="card" style={{ marginBottom: 20, textAlign: 'center', padding: 16 }}>
+          <img
+            src={`${imageUrl}?token=${encodeURIComponent(dgToken)}`}
+            alt={(result as any).original_filename || 'Analyzed image'}
+            style={{ maxWidth: '100%', maxHeight: 360, borderRadius: 10, objectFit: 'contain', margin: '0 auto' }}
+          />
+          {(result as any).original_filename && (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 8 }}>
+              {(result as any).original_filename} · Retention: {retentionPolicy || 'retained'}
+            </p>
+          )}
+        </div>
+      ) : retentionPolicy === 'delete_immediately' ? (
+        <div className="card" style={{ marginBottom: 20, padding: '12px 16px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          Photo preview unavailable — API key retention policy is set to <strong>delete_immediately</strong>.
+        </div>
+      ) : null}
 
       {/* Final verdict */}
       <div className="card card-elevated" style={{ textAlign: 'center', marginBottom: 24, padding: 40 }}>

@@ -18,6 +18,7 @@ venv/
 .coverage
 htmlcov/
 uploads/
+data/
 
 # Node / Frontend
 node_modules/

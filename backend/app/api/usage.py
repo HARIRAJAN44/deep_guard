@@ -99,8 +99,10 @@ async def get_history(
 
     items = []
     for row in paginated:
+        req_id = row.get("request_id")
+        has_img = bool(row.get("storage_path"))
         items.append({
-            "request_id": row.get("request_id"),
+            "request_id": req_id,
             "assessment": row.get("assessment"),
             "assessment_confidence": row.get("assessment_confidence"),
             "processing_time_ms": row.get("processing_time_ms"),
@@ -108,6 +110,9 @@ async def get_history(
             "original_filename": row.get("original_filename"),
             "api_key_id": row.get("api_key_id"),
             "model_version": row.get("model_version"),
+            "retention_policy": row.get("retention_policy"),
+            "has_image": has_img,
+            "image_url": f"/api/v1/analyze/{req_id}/image" if has_img else None,
         })
 
     return {

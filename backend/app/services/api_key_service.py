@@ -10,7 +10,7 @@ from fastapi import HTTPException, status
 from app.db.memory_store import (
     create_api_key_record,
     get_api_key_by_hash,
-    get_api_key_by_id,
+    get_api_key_by_id as _db_get_api_key_by_id,
     list_api_keys_for_user,
     update_api_key,
 )
@@ -63,14 +63,14 @@ async def list_api_keys(user_id: str) -> list[APIKeyResponse]:
 
 
 async def get_api_key_by_id(key_id: str, user_id: str) -> APIKeyResponse:
-    row = get_api_key_by_id(key_id)
+    row = _db_get_api_key_by_id(key_id)
     if not row or row["user_id"] != user_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="API key not found")
     return _row_to_response(row)
 
 
 async def revoke_api_key(key_id: str, user_id: str) -> None:
-    row = get_api_key_by_id(key_id)
+    row = _db_get_api_key_by_id(key_id)
     if not row or row["user_id"] != user_id or row["status"] != "active":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -81,7 +81,7 @@ async def revoke_api_key(key_id: str, user_id: str) -> None:
 
 
 async def delete_api_key(key_id: str, user_id: str) -> None:
-    row = get_api_key_by_id(key_id)
+    row = _db_get_api_key_by_id(key_id)
     if not row or row["user_id"] != user_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="API key not found")
     # In-memory store doesn't have delete, just mark as revoked
@@ -138,7 +138,7 @@ async def authenticate_api_key(submitted_key: str) -> dict:
 
 async def record_api_key_result(key_id: str, success: bool) -> None:
     """Increment success or failure counter for an API key."""
-    row = get_api_key_by_id(key_id)
+    row = _db_get_api_key_by_id(key_id)
     if not row:
         return
     

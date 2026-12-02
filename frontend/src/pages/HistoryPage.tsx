@@ -70,6 +70,7 @@ export default function HistoryPage() {
             <table className="data-table">
               <thead>
                 <tr>
+                  <th>Photo</th>
                   <th>Request ID</th>
                   <th>File</th>
                   <th>Assessment</th>
@@ -80,8 +81,21 @@ export default function HistoryPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map(item => (
+                {items.map(item => {
+                  const dgToken = localStorage.getItem('dg_token') || '';
+                  return (
                   <tr key={item.request_id}>
+                    <td>
+                      {item.image_url ? (
+                        <img
+                          src={`${item.image_url}?token=${encodeURIComponent(dgToken)}`}
+                          alt={item.original_filename || 'thumbnail'}
+                          style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover', display: 'block' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Deleted</span>
+                      )}
+                    </td>
                     <td style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                       {item.request_id.slice(0, 8)}…
                     </td>
@@ -111,7 +125,8 @@ export default function HistoryPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

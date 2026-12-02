@@ -7,7 +7,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, UploadFile, status
+from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import get_settings
@@ -23,7 +24,7 @@ from app.models.analysis import AnalysisResponse
 from app.services.analysis_service import run_full_analysis
 from app.services.api_key_service import authenticate_api_key, record_api_key_result
 from app.services.auth_service import get_current_user
-from app.services.storage_service import delete_image_immediately, save_image
+from app.services.storage_service import delete_image_immediately, get_image_path, save_image
 from app.utils.validators import safe_filename, validate_image_upload
 
 logger = logging.getLogger(__name__)
@@ -211,6 +212,9 @@ async def analyze_image(
         },
         "model_version": analysis.model_version,
         "processing_time_ms": analysis.processing_time_ms,
+        "storage_path": analysis.storage_path,
+        "retention_policy": analysis.retention_policy,
+        "image_url": f"/api/v1/analyze/{analysis.request_id}/image" if analysis.storage_path else None,
         "created_at": analysis.created_at.isoformat(),
     }
 
@@ -241,6 +245,11 @@ async def get_analysis_endpoint(
     if row.get("user_id") and row["user_id"] != user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
+    stages = {
+        "provenance": row.get("provenance"),
+        "metadata": row.get("metadata"),
+        "ensemble": row.get("ensemble"),
+    }
     data = {
         "request_id": row.get("request_id"),
         "user_id": row.get("user_id"),
@@ -252,6 +261,7 @@ async def get_analysis_endpoint(
         "provenance": row.get("provenance"),
         "metadata": row.get("metadata"),
         "ensemble": row.get("ensemble"),
+        "stages": stages,
         "assessment": row.get("assessment"),
         "assessment_confidence": row.get("assessment_confidence"),
         "assessment_explanation": row.get("assessment_explanation"),
@@ -261,10 +271,40 @@ async def get_analysis_endpoint(
         "status": row.get("status"),
         "storage_path": row.get("storage_path"),
         "retention_policy": row.get("retention_policy"),
+        "image_url": f"/api/v1/analyze/{request_id}/image" if row.get("storage_path") else None,
         "created_at": row.get("created_at").isoformat() if row.get("created_at") else None,
         "deleted_at": row.get("deleted_at").isoformat() if row.get("deleted_at") else None,
     }
     return {"success": True, "data": data}
+
+
+@router.get(
+    "/{request_id}/image",
+    summary="Retrieve stored image for an analysis",
+    description="Returns the stored image if the analysis retention policy kept it.",
+)
+async def get_analysis_image_endpoint(
+    request_id: str,
+    token: Optional[str] = Query(None),
+    authorization: Optional[str] = Header(None),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+):
+    auth_header = authorization
+    creds = credentials
+    if not auth_header and not creds and token:
+        creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+
+    user_id, _, _ = await _resolve_caller(auth_header, creds)
+    row = get_analysis(request_id)
+    if not row:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Analysis not found")
+    if row.get("user_id") and row["user_id"] != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
+
+    img_path = get_image_path(row.get("storage_path"))
+    if not img_path:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not stored or already deleted")
+    return FileResponse(img_path)
 
 
 @router.delete(

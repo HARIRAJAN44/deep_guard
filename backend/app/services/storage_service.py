@@ -20,6 +20,20 @@ def _upload_path(file_id: str, ext: str = ".jpg") -> Path:
     return settings.upload_dir / f"{file_id}{ext}"
 
 
+def get_image_path(file_id: Optional[str]) -> Optional[Path]:
+    """Return local Path for a stored image file_id if it exists."""
+    if not file_id:
+        return None
+    settings = get_settings()
+    if settings.storage_type != "local":
+        return None
+    for ext in [".jpg", ".jpeg", ".png", ".webp"]:
+        path = _upload_path(file_id, ext)
+        if path.exists():
+            return path
+    return None
+
+
 async def save_image(raw_bytes: bytes, content_type: str) -> str:
     """
     Save image bytes to configured storage.

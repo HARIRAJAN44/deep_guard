@@ -1,136 +1,134 @@
-# DeepGuard — AI-Powered Deepfake Identification Platform
+# DeepGuard — AI-Powered Deepfake & AI-Image Forensic Platform
 
 > **Important:** DeepGuard provides **probabilistic forensic analysis**, not definitive proof.  
-> Results are indicators based on three forensic stages. No tool can guarantee whether an image is real or AI-generated.
+> Results combine provenance inspection, EXIF metadata forensics, and a 5-model TensorFlow ensemble.
 
 ---
 
-## Architecture Overview
+## Screenshots
 
-```
-deepguard/
-├── backend/                  # FastAPI backend
-│   ├── app/
-│   │   ├── api/              # Route handlers (auth, analysis, api_keys, usage, health, users)
-│   │   ├── ml/               # Model loader, preprocessing, ensemble
-│   │   ├── models/           # MongoDB document schemas
-│   │   ├── services/         # Business logic (auth, OTP, API keys, analysis, storage)
-│   │   ├── utils/            # Security (bcrypt/JWT/OTP), validators, logging
-│   │   ├── config.py         # Pydantic settings (all from env)
-│   │   ├── database.py       # Async Motor MongoDB connection
-│   │   └── main.py           # FastAPI app factory + lifespan
-│   ├── tests/                # pytest test suite
-│   ├── .env                  # Local environment config
-│   └── requirements.txt
-│
-├── frontend/                 # React + Vite + TypeScript
-│   ├── src/
-│   │   ├── contexts/         # AuthContext, ToastContext
-│   │   ├── layouts/          # DashboardLayout
-│   │   ├── pages/            # All 9 pages
-│   │   ├── services/         # API service layer
-│   │   └── types/            # TypeScript types
-│   └── .env
-│
-└── ../model_train/           # EXISTING trained .h5 models (preserved, untouched)
-    ├── color_pattern_model.h5
-    ├── facial_pattern_model.h5
-    ├── texture_pattern_model.h5
-    ├── temporal_feature_model.h5
-    └── eye_blink_model.h5 (or artifact_pattern_model.h5)
-```
+### Landing Page
+![DeepGuard Landing Page](docs/screenshots/deepguard-home.png)
+
+### Sign In & Sign Up (with Email OTP Verification)
+| Sign In | Create Account |
+| :---: | :---: |
+| ![DeepGuard Login](docs/screenshots/deepguard-login.png) | ![DeepGuard Signup](docs/screenshots/deepguard-signup.png) |
+
+---
 
 ## Three-Stage Forensic Pipeline
 
-| Stage | Weight | What it checks |
-|-------|--------|----------------|
-| 1 — Provenance | 30% | Metadata/PNG text chunks for AI generator signatures (Stable Diffusion, DALL-E, Midjourney, etc.) |
-| 2 — Metadata | 10% | EXIF consistency, camera fingerprints, editing software traces |
-| 3 — ML Ensemble | 60% | 5 trained binary classifiers (color, facial, texture, temporal, artifact patterns) |
+```text
+Uploaded Image (JPEG / PNG / WEBP)
+        │
+        ▼
+Stage 1 — Provenance & C2PA Signature Detector (100% priority if found)
+        │  Checks PNG caBX (C2PA JUMBF), tEXt/iTXt/zTXt, eXIf,
+        │  JPEG APP1/APP11/APP13/COM, EXIF, XMP, and IPTC DigitalSourceType
+        ├──▶ Indicator Found ──▶ Immediately flagged: LIKELY AI-GENERATED (100%)
+        │
+        ▼ (No signature found / stripped)
+Stage 2 — Metadata / EXIF Forensics (50% weight)
+        │  Inspects Camera Make/Model, DateTimeOriginal, GPS, Software tags
+        │
+        ▼
+Stage 3 — ML Pattern Ensemble (50% weight)
+        │  5 pre-loaded TensorFlow/Keras models (224×224 RGB)
+        │
+        ▼
+Evidence Fusion ──▶ Final Assessment + Confidence + Forensic Explanation
+```
 
-Evidence is fused via weighted voting → final assessment + confidence score.
+| Stage | Weight | What It Checks |
+| :--- | :--- | :--- |
+| **1 — Provenance & C2PA** | **100%** (when found) | PNG `caBX` (C2PA JUMBF), `tEXt`/`iTXt`/`zTXt`, `eXIf`, JPEG `APP11` (JUMBF), XMP/EXIF for `trainedAlgorithmicMedia`, Google Gemini/Imagen, OpenAI/DALL·E, Midjourney, Stable Diffusion, Adobe Firefly, Canva AI, RunwayML, DeepAI |
+| **2 — Metadata Forensics** | **50%** (fallback) | EXIF camera consistency (`Make`, `Model`, `DateTimeOriginal`, `GPS`) and `Software` editing/AI tool traces |
+| **3 — ML Ensemble** | **50%** (fallback) | 5 binary classifiers: `color_mismatch_model.h5`, `face_shape_model.h5`, `texture_analysis_model.h5`, `eye_blink_model.h5`, `artifact_model.h5` |
+
+---
+
+## Key Features
+
+- **Email OTP Verification (Gmail SMTP + Dev Mode)**: Real 6-digit OTP emails via `smtp.gmail.com:587` (`OTP_DEV_MODE=false`), or console OTP output in dev mode (`OTP_DEV_MODE=true`).
+- **Persistent Local Store**: Users, OTPs, API keys, usage statistics, and analysis history persist across restarts in `backend/data/deepguard_store.json`.
+- **JWT + API Key Authentication**:
+  - Web dashboard: `Authorization: Bearer <jwt_token>`
+  - External integrations (e.g., [VeriGram](https://github.com/HARIRAJAN44/verigram)): `Authorization: Bearer dg_...`
+- **Configurable Data Retention & Image Previews**:
+  - Choose `delete_immediately`, `retain_7d`, `retain_30d`, or `retain_90d` per API key.
+  - Retained images are viewable directly in **History** and **Forensic Analysis Report** (`/api/v1/analyze/{request_id}/image`).
+- **Cloudflare Tunnel Ready**: Frontend proxies `/api` to `http://127.0.0.1:8000` with `allowedHosts: true` in Vite so both `localhost` and `*.trycloudflare.com` work seamlessly.
+
+---
+
+## Project Structure
+
+```text
+deepguard/
+├── backend/
+│   ├── app/
+│   │   ├── api/              # auth, analysis, api_keys, usage, health, users
+│   │   ├── db/               # memory_store.py (JSON-persisted store)
+│   │   ├── ml/               # model_loader.py, preprocessing.py, ensemble.py
+│   │   ├── models/           # Pydantic schemas
+│   │   ├── services/         # signature_detector, metadata_analyzer, analysis_service, otp_service, storage_service
+│   │   ├── utils/            # security (bcrypt/JWT/OTP), validators, logging
+│   │   └── main.py           # FastAPI app + lifespan model loading
+│   ├── .env                  # Backend & Gmail SMTP config (gitignored)
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── contexts/         # AuthContext, ToastContext
+│   │   ├── layouts/          # DashboardLayout
+│   │   ├── pages/            # Home, Login, Signup, VerifyOTP, Dashboard, Analyze, Result, History, APIKeys, Docs
+│   │   └── services/         # api.ts
+│   ├── vite.config.ts
+│   └── package.json
+└── docs/screenshots/         # README screenshots
+```
+
+---
 
 ## Quick Start
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.10+ (with TensorFlow 2.16.2)
 - Node.js 18+
-- MongoDB running locally on port 27017
-- TensorFlow (`pip install tensorflow` or `tensorflow-cpu`)
+- Trained `.h5` models in `../../model_train`
 
-### 1. Backend
-
+### 1. Start Backend
 ```powershell
-cd "original main\deepguard\backend"
-
-# Create and activate virtual environment
+cd backend
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-
-# Install dependencies
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# Copy env (already created at .env — review MODEL_DIRECTORY path)
-# Default: MODEL_DIRECTORY points to ../../model_train (your existing models)
-
-# Start the API server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+- API: `http://localhost:8000`
+- Swagger Docs: `http://localhost:8000/docs`
 
-API will be at: http://localhost:8000  
-Interactive docs: http://localhost:8000/docs
-
-### 2. Frontend
-
+### 2. Start Frontend
 ```powershell
-cd "original main\deepguard\frontend"
+cd frontend
 npm install
-npm run dev
+npm run dev -- --port 5173 --host
+```
+- Frontend: `http://localhost:5173`
+
+### 3. Optional: Real Gmail OTP Configuration (`backend/.env`)
+```env
+OTP_DEV_MODE=false
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USE_TLS=true
+SMTP_USERNAME=your_email@gmail.com
+SMTP_PASSWORD=your_16_char_google_app_password
+SMTP_FROM=DeepGuard <your_email@gmail.com>
 ```
 
-Frontend at: http://localhost:5173
+---
 
-## API Authentication
-
-Two authentication methods:
-
-| Method | Format | Use case |
-|--------|--------|----------|
-| JWT | `Authorization: Bearer <jwt_token>` | Web dashboard |
-| API Key | `Authorization: Bearer dg_live_<key>` | Developer integration |
-
-## Key Features
-
-- **Secure signup** with email OTP verification (dev mode prints to console)
-- **JWT sessions** (24h) + **API key management** (create / revoke / delete)
-- **Three-stage pipeline** with evidence fusion and confidence scoring
-- **Privacy controls** — choose image retention per API key (immediate delete / 7d / 30d / 90d)
-- **Model improvement opt-in** — explicit consent only, never silent
-- **Usage tracking** — per-API-key request counters, monthly limits, history
-- **Background cleanup** — expired images deleted on schedule
-
-## Running Tests
-
-```powershell
-cd "original main\deepguard\backend"
-pytest tests/ -v
-```
-
-Tests cover: password hashing, JWT, API key generation, OTP, image validator, provenance detector, metadata analyzer, ML ensemble, evidence fusion.
-
-## Data Retention & Privacy
-
-- **No image is retained by default** for web UI users (immediate deletion)
-- API key customers choose their own retention policy at key creation
-- Privacy consent records are stored separately for audit purposes
-- Model training opt-in requires **explicit checkbox** — never automatic
-
-## Model Information
-
-The five `.h5` models in `model_train/` are binary classifiers:
-- Input: 224×224 RGB images, normalized ÷ 255
-- Output: Sigmoid score → `> 0.5` leans **Real**, `≤ 0.5` leans **Fake**
-- Architecture: CNN backbone → Flatten → Dense(128) → Dense(64) → Sigmoid
-- These are **pattern analyzers, not specialized domain algorithms**
-
-> **Disclaimer:** Model scores are raw sigmoid outputs — not calibrated probabilities. The ensemble result is one of multiple forensic signals used in the final assessment.
+## Tech Stack
+- **Backend**: FastAPI, Uvicorn, Pydantic, TensorFlow 2.16.2, Pillow, piexif, NumPy, bcrypt, python-jose
+- **Frontend**: React 19, TypeScript, Vite 8, React Router, Recharts, Lucide React

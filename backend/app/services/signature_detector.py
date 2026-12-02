@@ -13,6 +13,8 @@ The results are probabilistic forensic signals only.
 import io
 import logging
 import re
+import struct
+import zlib
 from typing import Any
 
 from PIL import Image
@@ -26,53 +28,60 @@ logger = logging.getLogger(__name__)
 
 SIGNATURE_REGISTRY: list[dict] = [
     {
+        "provider": "C2PA AI-Generated (IPTC DigitalSourceType)",
+        "patterns": ["trainedalgorithmicmedia", "c2pa.ai_generated", "c2pa.ai_generative_training"],
+        "type": "c2pa",
+        "reliability": 0.95,
+        "explanation": "C2PA Content Credentials explicitly declare 'trainedAlgorithmicMedia' (AI-generated media).",
+    },
+    {
         "provider": "DALL·E / OpenAI",
-        "patterns": ["openai", "dall-e", "dalle"],
+        "patterns": ["openai", "dall-e", "dalle", "chatgpt", "gpt-image"],
         "type": "metadata",
-        "reliability": 0.85,
-        "explanation": "Known metadata strings associated with OpenAI's DALL·E image generation service.",
+        "reliability": 0.92,
+        "explanation": "Known metadata strings associated with OpenAI's DALL·E / ChatGPT image generation service.",
     },
     {
         "provider": "Midjourney",
         "patterns": ["midjourney", "mj-", "mjv"],
         "type": "metadata",
-        "reliability": 0.80,
+        "reliability": 0.85,
         "explanation": "Known metadata strings associated with Midjourney's image generation service.",
     },
     {
         "provider": "Stable Diffusion",
         "patterns": ["stable diffusion", "stablediffusion", "sd-webui", "automatic1111", "invoke-ai", "comfyui", "novelai"],
         "type": "metadata",
-        "reliability": 0.85,
+        "reliability": 0.88,
         "explanation": "Known metadata strings associated with Stable Diffusion-based image generation tools.",
     },
     {
         "provider": "Adobe Firefly",
         "patterns": ["adobe firefly", "firefly", "adobe generative"],
         "type": "metadata",
-        "reliability": 0.88,
+        "reliability": 0.90,
         "explanation": "Known metadata strings associated with Adobe's Firefly generative AI service.",
     },
     {
         "provider": "Canva AI",
         "patterns": ["canva ai", "canva text to image"],
         "type": "metadata",
-        "reliability": 0.75,
+        "reliability": 0.80,
         "explanation": "Known metadata strings associated with Canva's AI image generation features.",
     },
     {
-        "provider": "Google Imagen / Gemini",
-        "patterns": ["google imagen", "imagen", "gemini image", "google ai"],
-        "type": "metadata",
-        "reliability": 0.80,
-        "explanation": "Known metadata strings associated with Google's Imagen or Gemini image generation.",
+        "provider": "Google Gemini / Imagen",
+        "patterns": ["google imagen", "imagen", "gemini", "google llc", "google ai", "synthid", "google generative"],
+        "type": "c2pa",
+        "reliability": 0.92,
+        "explanation": "Known provenance / C2PA strings associated with Google Gemini or Imagen AI generation.",
     },
     {
         "provider": "C2PA Content Credentials",
-        "patterns": ["c2pa", "content credentials", "cai:", "contentauthenticity"],
+        "patterns": ["c2pa", "content credentials", "cai:", "contentauthenticity", "cabx_c2pa_chunk"],
         "type": "c2pa",
         "reliability": 0.90,
-        "explanation": "C2PA (Coalition for Content Provenance and Authenticity) provenance data detected. This may indicate the image was signed with content credentials — either by an AI generator or a camera.",
+        "explanation": "C2PA (Coalition for Content Provenance and Authenticity) provenance data detected in image container.",
     },
     {
         "provider": "AI Generated (generic)",
@@ -98,7 +107,81 @@ SIGNATURE_REGISTRY: list[dict] = [
 ]
 
 
-def _extract_all_text(img: Image.Image) -> str:
+def _extract_printable_strings(data: bytes, min_len: int = 4) -> list[str]:
+    """Extract printable ASCII runs from binary metadata containers (e.g. C2PA JUMBF / caBX)."""
+    return [m.decode("ascii", errors="ignore") for m in re.findall(rb"[ -~]{%d,}" % min_len, data)]
+
+
+def _extract_png_metadata_chunks(raw_bytes: bytes) -> list[str]:
+    """Walk PNG chunks to extract text/EXIF/C2PA (caBX) metadata without touching pixel IDAT."""
+    chunks: list[str] = []
+    if not raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return chunks
+
+    pos = 8
+    total = len(raw_bytes)
+    while pos + 8 <= total:
+        length = struct.unpack(">I", raw_bytes[pos:pos + 4])[0]
+        ctype = raw_bytes[pos + 4:pos + 8]
+        data_start = pos + 8
+        data_end = data_start + length
+        if data_end > total:
+            break
+        data = raw_bytes[data_start:data_end]
+
+        if ctype == b"caBX":
+            chunks.append("cabx_c2pa_chunk")
+            chunks.extend(_extract_printable_strings(data))
+        elif ctype in (b"tEXt", b"iTXt"):
+            chunks.extend(_extract_printable_strings(data))
+        elif ctype == b"zTXt":
+            sep = data.find(b"\x00")
+            if sep != -1 and sep + 2 <= len(data):
+                chunks.append(data[:sep].decode("latin-1", errors="ignore"))
+                try:
+                    decompressed = zlib.decompress(data[sep + 2:])
+                    chunks.extend(_extract_printable_strings(decompressed))
+                except Exception:
+                    pass
+        elif ctype == b"eXIf":
+            chunks.extend(_extract_printable_strings(data))
+
+        if ctype == b"IEND":
+            break
+        pos = data_end + 4  # skip 4-byte CRC
+
+    return chunks
+
+
+def _extract_jpeg_metadata_segments(raw_bytes: bytes) -> list[str]:
+    """Walk JPEG markers to extract APP1 (EXIF/XMP), APP11 (C2PA JUMBF), APP13 (IPTC), COM."""
+    chunks: list[str] = []
+    if not raw_bytes.startswith(b"\xff\xd8"):
+        return chunks
+
+    pos = 2
+    total = len(raw_bytes)
+    while pos + 4 <= total:
+        if raw_bytes[pos] != 0xFF:
+            break
+        marker = raw_bytes[pos + 1]
+        if marker in (0xD9, 0xDA):  # EOI or SOS (image scan data starts)
+            break
+        if marker == 0x00 or (0xD0 <= marker <= 0xD7):
+            pos += 2
+            continue
+        seg_len = struct.unpack(">H", raw_bytes[pos + 2:pos + 4])[0]
+        seg_end = pos + 2 + seg_len
+        if seg_end > total or seg_len < 2:
+            break
+        if marker in (0xE1, 0xEB, 0xED, 0xFE):  # APP1, APP11 (JUMBF/C2PA), APP13, COM
+            chunks.extend(_extract_printable_strings(raw_bytes[pos + 4:seg_end]))
+        pos = seg_end
+
+    return chunks
+
+
+def _extract_all_text(img: Image.Image, image_bytes: bytes) -> str:
     """Extract all text-bearing metadata from the image as a single lowercase string."""
     chunks: list[str] = []
 
@@ -130,6 +213,10 @@ def _extract_all_text(img: Image.Image) -> str:
     if xmp:
         chunks.append(xmp if isinstance(xmp, str) else xmp.decode("utf-8", errors="ignore"))
 
+    # Raw container metadata (PNG caBX/zTXt/iTXt/eXIf, JPEG APP11 JUMBF/C2PA)
+    chunks.extend(_extract_png_metadata_chunks(image_bytes))
+    chunks.extend(_extract_jpeg_metadata_segments(image_bytes))
+
     return " ".join(chunks).lower()
 
 
@@ -151,7 +238,7 @@ def detect_provenance(image_bytes: bytes) -> dict[str, Any]:
             "details": {},
         }
 
-    combined_text = _extract_all_text(img)
+    combined_text = _extract_all_text(img, image_bytes)
     matches: list[dict] = []
 
     for entry in SIGNATURE_REGISTRY:
