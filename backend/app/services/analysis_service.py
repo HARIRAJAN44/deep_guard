@@ -29,9 +29,9 @@ logger = logging.getLogger(__name__)
 
 # ── Evidence fusion weights ───────────────────────────────────────────────────
 # If Stage 1 finds a provenance signature → 100% Stage 1 (skip Stage 2 & 3).
-# If Stage 1 finds nothing → Stage 2 Metadata (50%) + Stage 3 ML Ensemble (50%).
-W_METADATA = 0.50
-W_ENSEMBLE = 0.50
+# If Stage 1 finds nothing → Stage 2 Metadata (30%) + Stage 3 ML Ensemble (70%).
+W_METADATA = 0.30
+W_ENSEMBLE = 0.70
 
 
 def _fuse_evidence(
@@ -104,12 +104,12 @@ def _fuse_evidence(
         )
         return "likely_ai_generated", 1.0, explanation, reasons
 
-    reasons.append("No AI-generation provenance indicator was detected in metadata (moving to Stage 2 & Stage 3 at 50%/50%).")
+    reasons.append("No AI-generation provenance indicator was detected in metadata (moving to Stage 2 & Stage 3 at 30%/70%).")
 
     fake_signal = 0.0        # 0–1, higher = more evidence of manipulation/AI
     real_signal = 0.0        # 0–1, higher = more evidence of authenticity
 
-    # ── Stage 2 metadata (50% power) ─────────────────────────────────────────
+    # ── Stage 2 metadata (30% power) ─────────────────────────────────────────
     if metadata is not None:
         if metadata.editing_software:
             sw = metadata.editing_software
@@ -132,7 +132,7 @@ def _fuse_evidence(
         elif metadata.metadata_integrity == "missing":
             reasons.append("No image metadata was detected (common for shared/re-encoded images).")
 
-    # ── Stage 3 ML ensemble (50% power) ──────────────────────────────────────
+    # ── Stage 3 ML ensemble (70% power) ──────────────────────────────────────
     if ensemble is not None and ensemble.models_run > 0:
         # ensemble_score: > 0.5 → real-leaning, < 0.5 → fake-leaning
         ens = ensemble.ensemble_score
@@ -185,7 +185,7 @@ def _fuse_evidence(
     }
     label_str = assessment_labels.get(assessment, assessment.upper())
     explanation = (
-        f"Based on Stage 2 (50%) + Stage 3 (50%) forensic analysis, this image is assessed as: {label_str} "
+        f"Based on Stage 2 (30%) + Stage 3 (70%) forensic analysis, this image is assessed as: {label_str} "
         f"(confidence: {int(confidence * 100)}%). "
         "DeepGuard provides probabilistic forensic indicators — results should not be treated as "
         "definitive proof of authenticity or manipulation."

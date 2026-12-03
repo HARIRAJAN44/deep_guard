@@ -29,11 +29,11 @@ Stage 1 — Provenance & C2PA Signature Detector (100% priority if found)
         ├──▶ Indicator Found ──▶ Immediately flagged: LIKELY AI-GENERATED (100%)
         │
         ▼ (No signature found / stripped)
-Stage 2 — Metadata / EXIF Forensics (50% weight)
+Stage 2 — Metadata / EXIF Forensics (30% weight)
         │  Inspects Camera Make/Model, DateTimeOriginal, GPS, Software tags
         │
         ▼
-Stage 3 — ML Pattern Ensemble (50% weight)
+Stage 3 — ML Pattern Ensemble (70% weight)
         │  5 pre-loaded TensorFlow/Keras models (224×224 RGB)
         │
         ▼
@@ -43,8 +43,8 @@ Evidence Fusion ──▶ Final Assessment + Confidence + Forensic Explanation
 | Stage | Weight | What It Checks |
 | :--- | :--- | :--- |
 | **1 — Provenance & C2PA** | **100%** (when found) | PNG `caBX` (C2PA JUMBF), `tEXt`/`iTXt`/`zTXt`, `eXIf`, JPEG `APP11` (JUMBF), XMP/EXIF for `trainedAlgorithmicMedia`, Google Gemini/Imagen, OpenAI/DALL·E, Midjourney, Stable Diffusion, Adobe Firefly, Canva AI, RunwayML, DeepAI |
-| **2 — Metadata Forensics** | **50%** (fallback) | EXIF camera consistency (`Make`, `Model`, `DateTimeOriginal`, `GPS`) and `Software` editing/AI tool traces |
-| **3 — ML Ensemble** | **50%** (fallback) | 5 binary classifiers: `color_mismatch_model.h5`, `face_shape_model.h5`, `texture_analysis_model.h5`, `eye_blink_model.h5`, `artifact_model.h5` |
+| **2 — Metadata Forensics** | **30%** (fallback) | EXIF camera consistency (`Make`, `Model`, `DateTimeOriginal`, `GPS`) and `Software` editing/AI tool traces |
+| **3 — ML Ensemble** | **70%** (fallback) | 5 binary classifiers: `color_mismatch_model.h5`, `face_shape_model.h5`, `texture_analysis_model.h5`, `eye_blink_model.h5`, `artifact_model.h5` |
 
 ---
 
