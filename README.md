@@ -130,6 +130,33 @@ SMTP_FROM=DeepGuard <your_email@gmail.com>
 
 ---
 
+---
+
+## Stage 3 Model Architecture & Training (PyTorch v2 Ensemble)
+
+### 1. The 3 Models
+All 3 models take a `224×224×3` RGB image and output a logit converted via `sigmoid` (`> 0.50` → Real, `≤ 0.50` → Fake):
+
+- **EfficientNet-B0** (`96.54%` val acc, `16.3 MB`): ImageNet-pretrained `MBConv` + Squeeze-and-Excitation (`SE`) attention backbone with `Dropout(0.3) → Linear(1280, 1)`. Captures multi-scale local texture and lighting cues.
+- **ConvNeXt-Tiny** (`95.56%` val acc, `111.3 MB`): ImageNet-pretrained `7×7` depthwise ConvNet with `LayerNorm` and `GELU`, capturing wide-receptive-field structural and semantic inconsistencies.
+- **SRM Noise-Residual CNN** (`78.49%` val acc, `1.57 MB`): Fixed `5×5` **Steganalysis Rich Model (`SRMConv2d`)** high-pass filter bank (`clamp([-3, 3])`) followed by 4 `Conv2d + BatchNorm + ReLU + MaxPool` blocks (`3→32→64→128→256`) → `AdaptiveAvgPool2d(1)` → `Dropout(0.3) → Linear(256, 1)`. Isolates high-frequency diffusion/upsampling noise residuals.
+
+### 2. Why This Architecture
+| Alternative | Limitation | Our 3-Model Ensemble |
+| :--- | :--- | :--- |
+| **Plain MLP (`Flatten → Dense`)** | Destroys 2D spatial structure, ~231 MB/model, face-only | `Conv2d`/`MBConv` preserves 2D spatial patterns across all image types |
+| **Small Custom CNN from scratch** | Lower accuracy without pretrained features | ImageNet transfer learning reaches `95–96%+` in 8 epochs |
+| **Single Model Only** | Vulnerable to unseen generators | Combines 2 diverse spatial backbones + 1 frequency/noise-residual CNN |
+| **Heavy CLIP `ViT-L/14`** | ~1.2 GB+ size and slower CPU inference | Fits in 6 GB VRAM (RTX 4050) for training and runs fast in production |
+
+### 3. Dataset & Training Strategy
+- **Dataset**: `Rajarshi-Roy-research/Defactify_Image_Dataset` (`7,000` train + `1,734` validation subset pairing MS COCO real photos against SD 2.1, SDXL, SD 3, DALL·E 3, and Midjourney v6).
+- **Class Imbalance**: `BCEWithLogitsLoss(pos_weight=2.50)` weights real samples 2.5× to prevent bias toward predicting Fake.
+- **Augmentations (`RandomJPEGAndResize`)**: Random JPEG compression (`quality 40–95`) and random downscale/upscale (`0.45–0.90`) so models generalize to WhatsApp photos and screenshots.
+- **Training Setup**: PyTorch `2.11.0+cu128` on NVIDIA GeForce RTX 4050 (6 GB) with FP16 mixed precision (`autocast`), `AdamW(lr=2e-4)`, and `CosineAnnealingLR` for 8 epochs.
+
+---
+
 ## Tech Stack
 - **Backend**: FastAPI, Uvicorn, Pydantic, TensorFlow 2.16.2, Pillow, piexif, NumPy, bcrypt, python-jose
 - **Frontend**: React 19, TypeScript, Vite 8, React Router, Recharts, Lucide React
