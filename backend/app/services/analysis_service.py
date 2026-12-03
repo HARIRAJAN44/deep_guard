@@ -35,19 +35,65 @@ W_ENSEMBLE = 0.50
 
 
 def _fuse_evidence(
-    provenance: ProvenanceResult,
+    provenance: Optional[ProvenanceResult],
     metadata: Optional[MetadataResult],
     ensemble: Optional[EnsembleResult],
+    mode: str = "all",
 ) -> tuple[str, float, str, list[str]]:
     """
     Combine stage results into a final assessment.
-    - Stage 1 indicator_found: 100% Provenance -> likely_ai_generated (100% confidence).
-    - Otherwise: Stage 2 Metadata (50%) + Stage 3 ML Ensemble (50%).
+    Supports modes: 'all', 'provenance', 'metadata', 'ensemble'.
     """
     reasons: list[str] = []
 
+    if mode == "provenance" and provenance is not None:
+        if provenance.status == "indicator_found":
+            reasons.append(f"Stage 1 detected AI provenance signature for '{provenance.provider}'.")
+            return (
+                "likely_ai_generated",
+                1.0,
+                "Based on Stage 1 Provenance Analysis only, this image is assessed as: LIKELY AI-GENERATED (confidence: 100%).",
+                reasons,
+            )
+        reasons.append("No AI-generation provenance indicator was detected in metadata.")
+        return (
+            "inconclusive",
+            0.50,
+            "Based on Stage 1 Provenance Analysis only, no AI signature was found (INCONCLUSIVE).",
+            reasons,
+        )
+
+    if mode == "metadata" and metadata is not None:
+        if metadata.editing_software:
+            sw = metadata.editing_software
+            is_ai_sw = any(
+                h in sw.lower()
+                for h in ["stable diffusion", "midjourney", "dall-e", "openai", "firefly", "imagen", "gemini"]
+            )
+            if is_ai_sw:
+                reasons.append(f"Metadata 'Software' references an AI tool: '{sw}'.")
+                return "likely_ai_generated", 0.85, f"Stage 2 Metadata Forensics detected AI tool '{sw}'.", reasons
+            reasons.append(f"Metadata indicates editing software was used: '{sw}'.")
+            return "suspicious", 0.65, f"Stage 2 Metadata Forensics detected editing software '{sw}'.", reasons
+        if metadata.metadata_integrity == "consistent":
+            reasons.append(f"Metadata appears consistent with a camera ({metadata.camera_make} {metadata.camera_model}).")
+            return "likely_authentic", 0.75, "Stage 2 Metadata Forensics found consistent camera EXIF metadata.", reasons
+        reasons.append(metadata.explanation or "Metadata missing or partial.")
+        return "inconclusive", 0.50, "Stage 2 Metadata Forensics found missing or partial metadata (INCONCLUSIVE).", reasons
+
+    if mode == "ensemble" and ensemble is not None:
+        ens = ensemble.ensemble_score
+        reasons.append(ensemble.explanation)
+        if ensemble.ensemble_label == "likely_fake":
+            conf = round(min(0.95, 0.50 + abs(0.5 - ens)), 3)
+            return "likely_manipulated", conf, f"Stage 3 ML Ensemble assessed image as LIKELY MANIPULATED (confidence: {int(conf * 100)}%).", reasons
+        if ensemble.ensemble_label == "likely_real":
+            conf = round(min(0.95, 0.50 + abs(ens - 0.5)), 3)
+            return "likely_authentic", conf, f"Stage 3 ML Ensemble assessed image as LIKELY AUTHENTIC (confidence: {int(conf * 100)}%).", reasons
+        return "inconclusive", 0.50, "Stage 3 ML Ensemble returned borderline signals (INCONCLUSIVE).", reasons
+
     # ── Stage 1 provenance (100% power when found) ───────────────────────────
-    if provenance.status == "indicator_found":
+    if provenance is not None and provenance.status == "indicator_found":
         reasons.append(
             f"AI provenance signature detected for '{provenance.provider}' — "
             "flagged immediately with 100% provenance priority (Stages 2 & 3 skipped)."
@@ -155,14 +201,18 @@ async def run_full_analysis(
     api_key_id: Optional[str],
     retention_policy: str,
     model_version: str,
+    mode: str = "all",
 ) -> AnalysisDocument:
     """
-    Execute the complete three-stage pipeline and return an AnalysisDocument.
+    Execute the forensic pipeline for mode ('all' | 'provenance' | 'metadata' | 'ensemble').
     """
     request_id = str(uuid.uuid4())
     start_ms = time.monotonic()
+    mode = (mode or "all").lower()
+    if mode not in {"all", "provenance", "metadata", "ensemble"}:
+        mode = "all"
 
-    logger.info("Analysis started — request_id=%s", request_id)
+    logger.info("Analysis started — request_id=%s mode=%s", request_id, mode)
 
     # ── Image dimensions ─────────────────────────────────────────────────────
     try:
@@ -170,21 +220,28 @@ async def run_full_analysis(
     except Exception:
         width, height = None, None
 
-    # ── Stage 1 — Provenance (100% power if found) ───────────────────────────
-    logger.debug("Stage 1: provenance detection …")
-    prov_raw = detect_provenance(image_bytes)
-    provenance = ProvenanceResult(**prov_raw)
-
+    provenance: Optional[ProvenanceResult] = None
     metadata: Optional[MetadataResult] = None
     ensemble: Optional[EnsembleResult] = None
 
-    if provenance.status != "indicator_found":
-        # ── Stage 2 — Metadata (50% power) ───────────────────────────────────
+    # ── Stage 1 — Provenance ─────────────────────────────────────────────────
+    if mode in ("all", "provenance"):
+        logger.debug("Stage 1: provenance detection …")
+        prov_raw = detect_provenance(image_bytes)
+        provenance = ProvenanceResult(**prov_raw)
+
+    run_remaining = mode != "provenance" and not (
+        mode == "all" and provenance is not None and provenance.status == "indicator_found"
+    )
+
+    # ── Stage 2 — Metadata ───────────────────────────────────────────────────
+    if run_remaining and mode in ("all", "metadata"):
         logger.debug("Stage 2: metadata analysis …")
         meta_raw = analyze_metadata(image_bytes)
         metadata = MetadataResult(**meta_raw)
 
-        # ── Stage 3 — ML Ensemble (50% power) ────────────────────────────────
+    # ── Stage 3 — ML Ensemble ────────────────────────────────────────────────
+    if run_remaining and mode in ("all", "ensemble"):
         logger.debug("Stage 3: ML ensemble …")
         try:
             registry = get_registry()
@@ -202,7 +259,7 @@ async def run_full_analysis(
 
     # ── Evidence Fusion ───────────────────────────────────────────────────────
     assessment, confidence, explanation, reasons = _fuse_evidence(
-        provenance, metadata, ensemble
+        provenance, metadata, ensemble, mode=mode
     )
 
     elapsed_ms = int((time.monotonic() - start_ms) * 1000)

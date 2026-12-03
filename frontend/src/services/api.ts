@@ -74,14 +74,20 @@ export const authService = {
 };
 
 // ── Analysis ─────────────────────────────────────────────────────────────────
+export type AnalysisMode = 'all' | 'provenance' | 'metadata' | 'ensemble';
+
 export const analysisService = {
-  async analyzeImage(file: File, onProgress?: (stage: string) => void): Promise<any> {
+  async analyzeImage(
+    file: File,
+    mode: AnalysisMode = 'all',
+    onProgress?: (stage: string) => void,
+  ): Promise<any> {
     const token = getToken();
     const formData = new FormData();
     formData.append('file', file);
 
     onProgress?.('Uploading image…');
-    const res = await fetch(`${API_URL}/analyze/image`, {
+    const res = await fetch(`${API_URL}/analyze/image?mode=${encodeURIComponent(mode)}`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: formData,

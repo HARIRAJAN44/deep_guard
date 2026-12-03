@@ -80,6 +80,7 @@ async def _resolve_caller(
 )
 async def analyze_image(
     file: UploadFile = File(..., description="JPEG, PNG, or WEBP image file"),
+    mode: str = Query("all", description="Analysis mode: all | provenance | metadata | ensemble"),
     authorization: Optional[str] = Header(None),
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
 ):
@@ -138,6 +139,7 @@ async def analyze_image(
             api_key_id=api_key_id,
             retention_policy=retention_policy,
             model_version=settings.model_version,
+            mode=mode,
         )
         analysis.storage_path = file_id
         success = True

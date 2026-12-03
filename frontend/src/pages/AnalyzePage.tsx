@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, X, ImageIcon, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
-import { analysisService, APIError } from '../services/api';
+import { analysisService, APIError, type AnalysisMode } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 
 const STAGES = [
@@ -14,9 +14,17 @@ const STAGES = [
 const ALLOWED = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const MAX_MB = 10;
 
+const ANALYSIS_OPTIONS: { value: AnalysisMode; label: string }[] = [
+  { value: 'all', label: 'Run All Analyses (Stages 1 + 2 + 3)' },
+  { value: 'provenance', label: 'Stage 1 — Provenance & AI Signature' },
+  { value: 'metadata', label: 'Stage 2 — Metadata / EXIF Forensics' },
+  { value: 'ensemble', label: 'Stage 3 — ML Pattern Ensemble' },
+];
+
 export default function AnalyzePage() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [mode, setMode] = useState<AnalysisMode>('all');
   const [dragging, setDragging] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [currentStage, setCurrentStage] = useState(-1);
@@ -49,18 +57,17 @@ export default function AnalyzePage() {
     setCurrentStage(0);
 
     try {
-      // Simulate stage progress while waiting for the actual API call
+      const activeStages = mode === 'all' ? STAGES : STAGES.filter(s => s.key === mode);
       const timer = (ms: number) => new Promise(r => setTimeout(r, ms));
       const stageTimer = async () => {
-        for (let i = 0; i < STAGES.length - 1; i++) {
+        for (let i = 0; i < activeStages.length; i++) {
           setCurrentStage(i);
-          await timer(900);
+          await timer(mode === 'all' ? 900 : 400);
         }
-        setCurrentStage(STAGES.length - 1);
       };
 
       const [result] = await Promise.all([
-        analysisService.analyzeImage(file),
+        analysisService.analyzeImage(file, mode),
         stageTimer(),
       ]);
 
@@ -128,6 +135,22 @@ export default function AnalyzePage() {
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: 4 }}>
                 {(file.size / 1024 / 1024).toFixed(2)} MB · {file.type}
               </p>
+              <div style={{ marginTop: 14 }}>
+                <label className="input-label" htmlFor="analysis-mode" style={{ display: 'block', marginBottom: 6 }}>
+                  Select Analysis Mode
+                </label>
+                <select
+                  id="analysis-mode"
+                  className="input"
+                  value={mode}
+                  onChange={e => setMode(e.target.value as AnalysisMode)}
+                  style={{ maxWidth: 340 }}
+                >
+                  {ANALYSIS_OPTIONS.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              </div>
               <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
                 <button className="btn btn-primary" onClick={handleAnalyze}>
                   Run Analysis
@@ -152,7 +175,7 @@ export default function AnalyzePage() {
             </p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {STAGES.map((stage, i) => (
+            {(mode === 'all' ? STAGES : STAGES.filter(s => s.key === mode)).map((stage, i) => (
               <div key={stage.key} className={`stage-card${i === currentStage ? ' active' : ''}${i < currentStage ? ' complete' : ''}`}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div className={`stage-number${i === currentStage ? ' active' : ''}${i < currentStage ? ' complete' : ''}`}>

@@ -50,6 +50,7 @@ Evidence Fusion ──▶ Final Assessment + Confidence + Forensic Explanation
 
 ## Key Features
 
+- **4-Option Analysis Mode Selector**: Choose **Run All Analyses (Stages 1 + 2 + 3)**, **Stage 1 — Provenance & AI Signature**, **Stage 2 — Metadata / EXIF Forensics**, or **Stage 3 — ML Pattern Ensemble** from the dropdown on the Analyze page (`POST /api/v1/analyze/image?mode=all|provenance|metadata|ensemble`).
 - **Email OTP Verification (Gmail SMTP + Dev Mode)**: Real 6-digit OTP emails via `smtp.gmail.com:587` (`OTP_DEV_MODE=false`), or console OTP output in dev mode (`OTP_DEV_MODE=true`).
 - **Persistent Local Store**: Users, OTPs, API keys, usage statistics, and analysis history persist across restarts in `backend/data/deepguard_store.json`.
 - **JWT + API Key Authentication**:
