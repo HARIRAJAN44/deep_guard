@@ -54,7 +54,7 @@ export default function LandingPage() {
       </section>
       <section id="method" className="strip">
         <h2>How it works</h2>
-        <article><h3>01 / Provenance</h3>We look for known AI tool names and content credentials in the file. A match can end the scan early. These clues can be edited or removed.</article>
+        <article><h3>01 / Provenance</h3>We look for known AI tool names and content credentials in the file. These clues can be edited or removed, so a full scan also checks the pixels.</article>
         <article><h3>02 / Metadata</h3>We check for camera details and traces of editing software. Sharing a photo can remove this information.</article>
         <article><h3>03 / Image analysis</h3>Three models examine visual patterns and noise. We combine their scores with the metadata to estimate authenticity.</article>
       </section>

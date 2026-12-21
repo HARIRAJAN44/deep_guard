@@ -2,7 +2,7 @@
 API Key Pydantic models (MySQL-backed).
 """
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -12,7 +12,7 @@ def utcnow() -> datetime:
 
 class PrivacyPolicy(BaseModel):
     """Privacy policy selected when creating an API key."""
-    retention: str = "delete_immediately"   # delete_immediately | retain_7d | retain_30d | retain_90d
+    retention: Literal["delete_immediately", "retain_7d", "retain_30d", "retain_90d"] = "delete_immediately"   # delete_immediately | retain_7d | retain_30d | retain_90d
     allow_model_improvement: bool = False   # MUST be explicit opt-in
     policy_version: str = "1.0"
     consented_at: datetime = Field(default_factory=utcnow)
@@ -47,7 +47,7 @@ class APIKeyDocument(BaseModel):
 class APIKeyCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     environment: str = "development"
-    retention: str = "delete_immediately"
+    retention: Literal["delete_immediately", "retain_7d", "retain_30d", "retain_90d"] = "delete_immediately"
     allow_model_improvement: bool = False
 
 

@@ -84,14 +84,13 @@ export const analysisService = {
   async analyzeImage(
     file: File,
     mode: AnalysisMode = 'all',
-    onProgress?: (stage: string) => void,
+    explain = false,
   ): Promise<any> {
     const token = getToken();
     const formData = new FormData();
     formData.append('file', file);
 
-    onProgress?.('Uploading image…');
-    const res = await fetch(`${API_URL}/analyze/image?mode=${encodeURIComponent(mode)}`, {
+    const res = await fetch(`${API_URL}/analyze/image?mode=${encodeURIComponent(mode)}&explain=${explain}`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: formData,

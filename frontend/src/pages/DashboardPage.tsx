@@ -200,7 +200,7 @@ export default function DashboardPage() {
                 <tr>
                   <th>Request ID</th>
                   <th>Assessment</th>
-                  <th>Confidence</th>
+                  <th>Evidence score</th>
                   <th>Time</th>
                   <th>Date</th>
                   <th></th>
@@ -218,7 +218,7 @@ export default function DashboardPage() {
                         </span>
                       </div>
                     </td>
-                    <td>{Math.round((r.assessment_confidence ?? 0) * 100)}%</td>
+                    <td>{(r.assessment_confidence ?? 0).toFixed(2)}</td>
                     <td>{r.processing_time_ms}ms</td>
                     <td style={{ fontSize: '0.8rem' }}>{new Date(r.created_at).toLocaleDateString()}</td>
                     <td>

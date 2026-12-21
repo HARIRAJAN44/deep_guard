@@ -25,10 +25,13 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install & Build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || '/api/v1' }}
         working-directory: frontend
         run: |
-          npm install
-          npx vite build
+          npm ci
+          npm run build
+          npm test
       - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist

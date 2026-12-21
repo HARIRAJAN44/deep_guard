@@ -37,6 +37,7 @@ class MetadataResult(BaseModel):
 class ModelScore(BaseModel):
     label: str                      # likely_real | likely_fake | inconclusive
     score: float                    # raw sigmoid output [0..1]
+    inference_ms: Optional[float] = None
     status: str = "success"         # success | error | unavailable
 
 
@@ -44,6 +45,7 @@ class EnsembleResult(BaseModel):
     models: dict[str, ModelScore] = Field(default_factory=dict)
     ensemble_label: str = "inconclusive"
     ensemble_score: float = 0.5
+    views: int = 0
     models_run: int = 0
     models_available: int = 0
     explanation: str = ""

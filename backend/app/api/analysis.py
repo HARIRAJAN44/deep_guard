@@ -13,7 +13,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import get_settings
 from app.db.memory_store import (
-    get_api_key_by_id,
     record_usage,
     store_analysis,
     get_analysis,
@@ -21,10 +20,10 @@ from app.db.memory_store import (
     soft_delete_analysis,
 )
 from app.models.analysis import AnalysisResponse
-from app.services.analysis_service import run_full_analysis
-from app.services.api_key_service import authenticate_api_key, record_api_key_result
+from app.services.analysis_service import run_full_analysis, run_visual_job
+from app.services.api_key_service import authenticate_api_key, record_api_key_result, reserve_analysis
 from app.services.auth_service import get_current_user
-from app.services.storage_service import delete_image_immediately, get_image_path, save_image
+from app.services.storage_service import delete_image_immediately, retained_path, save_image
 from app.utils.validators import safe_filename, validate_image_upload
 
 logger = logging.getLogger(__name__)
@@ -80,6 +79,7 @@ async def _resolve_caller(
 )
 async def analyze_image(
     file: UploadFile = File(..., description="JPEG, PNG, or WEBP image file"),
+    explain: bool = Query(False, description="Include a transient EfficientNet full-view Grad-CAM"),
     mode: str = Query("all", description="Analysis mode: all | provenance | metadata | ensemble"),
     authorization: Optional[str] = Header(None),
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
@@ -95,21 +95,8 @@ async def analyze_image(
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc))
 
-    # -- Rate limit check (basic per-key counter) -----------------------------
     if api_key_id:
-        key_row = get_api_key_by_id(api_key_id)
-        if key_row:
-            monthly = key_row["requests_this_month"]
-            limit = key_row["monthly_limit"]
-            if monthly >= limit:
-                raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail={
-                        "code": "RATE_LIMIT_EXCEEDED",
-                        "message": f"Monthly request limit ({limit}) reached.",
-                    },
-                    headers={"X-RateLimit-Limit": str(limit), "X-RateLimit-Remaining": "0"},
-                )
+        reserve_analysis(api_key_id)
 
     # -- File validation ------------------------------------------------------
     try:
@@ -220,6 +207,16 @@ async def analyze_image(
         "created_at": analysis.created_at.isoformat(),
     }
 
+    # Never store the activation map in history or generate it for metadata-only scans.
+    if explain and analysis.ensemble:
+        try:
+            from app.ml.gradcam import explain_image
+            from app.ml.model_loader import get_registry
+            response_data["gradcam"] = await run_visual_job(explain_image, raw_bytes, get_registry())
+        except Exception:
+            logger.exception("Grad-CAM unavailable")
+            response_data["gradcam"] = {"status": "error"}
+
     return {"success": True, "data": response_data, "request_id": analysis.request_id}
 
 
@@ -271,9 +268,9 @@ async def get_analysis_endpoint(
         "model_version": row.get("model_version"),
         "processing_time_ms": row.get("processing_time_ms"),
         "status": row.get("status"),
-        "storage_path": row.get("storage_path"),
+        "storage_path": row.get("storage_path") if retained_path(row) else None,
         "retention_policy": row.get("retention_policy"),
-        "image_url": f"/api/v1/analyze/{request_id}/image" if row.get("storage_path") else None,
+        "image_url": f"/api/v1/analyze/{request_id}/image" if retained_path(row) else None,
         "created_at": row.get("created_at").isoformat() if row.get("created_at") else None,
         "deleted_at": row.get("deleted_at").isoformat() if row.get("deleted_at") else None,
     }
@@ -303,7 +300,7 @@ async def get_analysis_image_endpoint(
     if row.get("user_id") and row["user_id"] != user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
 
-    img_path = get_image_path(row.get("storage_path"))
+    img_path = retained_path(row)
     if not img_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not stored or already deleted")
     return FileResponse(img_path)

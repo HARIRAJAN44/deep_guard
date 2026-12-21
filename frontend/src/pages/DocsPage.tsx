@@ -44,8 +44,8 @@ const RESPONSE_EXAMPLE = `{
     "request_id": "550e8400-e29b-41d4-a716-446655440000",
     "status": "completed",
     "assessment": "likely_ai_generated",
-    "assessment_confidence": 0.87,
-    "assessment_explanation": "Based on multi-stage forensic analysis, this image is assessed as: LIKELY AI-GENERATED (confidence: 87%)...",
+    "assessment_confidence": 0.738,
+    "assessment_explanation": "Combined assessment: likely ai generated. Review the evidence below.",
     "assessment_reasons": [
       "A provenance indicator associated with 'Stable Diffusion' was detected.",
       "The ML ensemble (3 analyzers) indicates manipulated/synthetic characteristics."
@@ -149,7 +149,7 @@ export default function DocsPage() {
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                 <span style={{ fontSize: '1.2rem' }}>⚠️</span>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.7 }}>
-                  <strong style={{ color: 'var(--warning)' }}>Important Disclaimer:</strong> DeepGuard provides probabilistic forensic analysis.
+                  <strong style={{ color: 'var(--warning)' }}>Important Disclaimer:</strong> DeepGuard provides uncalibrated evidence scores.
                   Results are indicators, not definitive proof. No tool can guarantee whether an image is real or AI-generated.
                 </p>
               </div>
@@ -233,7 +233,7 @@ export default function DocsPage() {
             <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: 16 }}>Rate Limits</h2>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
               Rate limits are applied per API key. On exceeding limits, the API returns <code style={{ fontFamily: 'monospace', color: 'var(--danger)' }}>429 Too Many Requests</code>.
-              Free plan: 100 requests/month per key. Limits are configurable per plan.
+              Free plan: 100 requests/month per key. Counters reset at the first request of each new UTC month. Failed analysis attempts count.
             </p>
           </section>
 
@@ -244,8 +244,8 @@ export default function DocsPage() {
               Each API key carries a privacy policy you select at creation time:
             </p>
             <ul style={{ color: 'var(--text-secondary)', lineHeight: 1.9, paddingLeft: 20 }}>
-              <li><strong>Delete immediately</strong> — Images are deleted from all storage the moment analysis completes.</li>
-              <li><strong>Retain 7/30/90 days</strong> — Images are stored temporarily under the configured period, then deleted.</li>
+              <li><strong>Delete immediately</strong> — No image file is saved. The report is still stored.</li>
+              <li><strong>Retain 7/30/90 days</strong> — Access expires at the selected age. A periodic task removes expired local files.</li>
               <li><strong>Model improvement consent</strong> — Only explicitly opted-in images may be used for future model training. No silent data collection.</li>
             </ul>
           </section>

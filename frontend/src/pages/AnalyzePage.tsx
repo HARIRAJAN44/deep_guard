@@ -1,3 +1,5 @@
+import DetectorStatus from './DetectorStatus';
+import {setPreviewForMap} from '../services/mapPreview';
 import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, X, ImageIcon, Loader2, AlertCircle } from 'lucide-react';
@@ -19,6 +21,7 @@ const ANALYSIS_OPTIONS: { value: AnalysisMode; label: string }[] = [
 export default function AnalyzePage() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [explain, setExplain] = useState(false);
   const [mode, setMode] = useState<AnalysisMode>('all');
   const [dragging, setDragging] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -31,6 +34,7 @@ export default function AnalyzePage() {
     setError(null);
     if (!ALLOWED.includes(f.type)) { setError('Only JPEG, PNG, and WEBP images are supported.'); return; }
     if (f.size > MAX_MB * 1024 * 1024) { setError(`File must be under ${MAX_MB} MB.`); return; }
+    setPreview(null);
     setFile(f);
     const reader = new FileReader();
     reader.onload = e => setPreview(e.target?.result as string);
@@ -50,7 +54,8 @@ export default function AnalyzePage() {
     setError(null);
 
     try {
-      const result = await analysisService.analyzeImage(file, mode);
+      const result = await analysisService.analyzeImage(file, mode, explain && ['all','ensemble'].includes(mode));
+      setPreviewForMap(result.request_id, result.gradcam?.values ? preview ?? undefined : undefined);
 
       toast('Analysis complete!', 'success');
       navigate(`/dashboard/result/${result.request_id}`, { state: { result } });
@@ -72,6 +77,7 @@ export default function AnalyzePage() {
         </p>
       </div>
 
+      <DetectorStatus />
       {/* Upload zone */}
       {!file && (
         <div
@@ -129,9 +135,13 @@ export default function AnalyzePage() {
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}
                 </select>
+                {['all','ensemble'].includes(mode) && <label className="map-option">
+                  <input type="checkbox" checked={explain} onChange={e=>setExplain(e.target.checked)} />
+                  Show EfficientNet Grad-CAM on this report
+                </label>}
               </div>
               <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-                <button className="btn btn-primary" onClick={handleAnalyze}>
+                <button className="btn btn-primary" disabled={explain && !preview} onClick={handleAnalyze}>
                   Run Analysis
                 </button>
                 <button className="btn btn-ghost" onClick={() => { setFile(null); setPreview(null); setError(null); }}>

@@ -33,6 +33,7 @@ export interface APIKey {
 }
 
 export interface ModelScore {
+  inference_ms?: number;
   label: 'likely_real' | 'likely_fake' | 'inconclusive' | 'error' | 'unavailable';
   score: number;
   status: 'success' | 'error' | 'unavailable';
@@ -42,6 +43,7 @@ export interface EnsembleResult {
   models: Record<string, ModelScore>;
   ensemble_label: string;
   ensemble_score: number;
+  views?: number;
   models_run: number;
   models_available: number;
   explanation: string;
@@ -77,6 +79,7 @@ export type Assessment =
   | 'inconclusive';
 
 export interface AnalysisResult {
+  gradcam?: {status: string; target?: string; values?: number[][]; elapsed_ms?: number};
   request_id: string;
   status: string;
   assessment: Assessment;

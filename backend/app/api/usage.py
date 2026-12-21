@@ -7,6 +7,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.services.storage_service import retained_path
 from app.db.memory_store import get_usage_for_user, list_analyses_for_user
 from app.services.auth_service import get_current_user
 
@@ -100,7 +101,7 @@ async def get_history(
     items = []
     for row in paginated:
         req_id = row.get("request_id")
-        has_img = bool(row.get("storage_path"))
+        has_img = bool(retained_path(row))
         items.append({
             "request_id": req_id,
             "assessment": row.get("assessment"),

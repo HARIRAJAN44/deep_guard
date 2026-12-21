@@ -22,7 +22,7 @@ async def health():
         from app.ml.model_loader import get_registry
         registry = get_registry()
         model_status = registry.health()
-        models_ok = all(v == "loaded" for v in model_status.values())
+        models_ok = bool(model_status) and all(v == "loaded" for v in model_status.values())
     except RuntimeError:
         models_ok = False
         model_status = {"error": "models_not_loaded"}

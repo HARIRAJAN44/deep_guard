@@ -1,3 +1,4 @@
+import {ActivationMap} from './ActivationMap';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, AlertTriangle, HelpCircle, Download, Cpu, Loader2, Trash2, RefreshCw } from 'lucide-react';
@@ -5,42 +6,16 @@ import { analysisService, APIError } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 import { ASSESSMENT_LABELS, MODEL_DISPLAY_NAMES, type AnalysisResult, type Assessment } from '../types';
 
-function ConfidenceGauge({ value }: { value: number }) {
-  const pct = Math.round(value * 100);
-  const r = 52;
-  const circumference = 2 * Math.PI * r;
-  const offset = circumference - (pct / 100) * circumference;
-  const color = pct >= 70 ? '#ef4444' : pct >= 50 ? '#f59e0b' : '#22c55e';
-
-  return (
-    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-      <svg width={128} height={128} className="confidence-ring">
-        <circle className="confidence-ring-track" cx={64} cy={64} r={r} />
-        <circle
-          className="confidence-ring-fill"
-          cx={64} cy={64} r={r}
-          stroke={color}
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <div style={{ position: 'absolute', textAlign: 'center' }}>
-        <div style={{ fontSize: '1.6rem', fontWeight: 900, color }}>{pct}%</div>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>confidence</div>
-      </div>
-    </div>
-  );
-}
-
 function ModelBar({ name, score }: { name: string; score: number }) {
   const pct = Math.round(score * 100);
-  const leansFake = score <= 0.5;
-  const color = leansFake ? 'var(--danger)' : 'var(--success)';
+  const neutral = score >= 0.35 && score <= 0.65;
+  const leansFake = score < 0.35;
+  const color = neutral ? 'var(--text-muted)' : leansFake ? 'var(--danger)' : 'var(--success)';
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5, fontSize: '0.82rem' }}>
         <span style={{ color: 'var(--text-secondary)' }}>{name}</span>
-        <span style={{ fontWeight: 700, color }}>{pct}% {leansFake ? '(fake-leaning)' : '(real-leaning)'}</span>
+        <span style={{ fontWeight: 700, color }}>{pct}% {neutral ? '(inconclusive)' : leansFake ? '(fake-leaning)' : '(real-leaning)'}</span>
       </div>
       <div className="progress-track">
         <div className="progress-fill" style={{ width: `${pct}%`, background: color }} />
@@ -152,7 +127,7 @@ export default function ResultPage() {
         </div>
       ) : retentionPolicy === 'delete_immediately' ? (
         <div className="card" style={{ marginBottom: 20, padding: '12px 16px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-          Photo preview unavailable — API key retention policy is set to <strong>delete_immediately</strong>.
+          The original image was not retained.
         </div>
       ) : null}
 
@@ -166,7 +141,7 @@ export default function ResultPage() {
           {ASSESSMENT_LABELS[assessment as Assessment] || assessment}
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
-          <ConfidenceGauge value={assessment_confidence} />
+          <small>Evidence score {assessment_confidence.toFixed(2)} · Uncalibrated</small>
         </div>
         <p style={{ color: 'var(--text-secondary)', maxWidth: 580, margin: '0 auto 20px', lineHeight: 1.7, fontSize: '0.9rem' }}>
           {assessment_explanation}
@@ -184,6 +159,7 @@ export default function ResultPage() {
         )}
       </div>
 
+      <ActivationMap result={result} />
       {/* Stage 1 — Provenance */}
       {prov && (
         <div className="card" style={{ marginBottom: 16 }}>
@@ -191,10 +167,10 @@ export default function ResultPage() {
             <div className={`stage-number${prov.status === 'indicator_found' ? ' active' : prov.status === 'no_indicator_found' ? ' complete' : ''}`}>1</div>
             <h2 style={{ fontWeight: 700 }}>Stage 1 — Provenance Analysis</h2>
             <span className={`badge ${prov.status === 'indicator_found' ? 'badge-danger' : 'badge-success'}`} style={{ marginLeft: 'auto' }}>
-              {prov.status === 'indicator_found' ? '⚠ Indicator Found' : '✓ None Detected'}
+              {prov.status === 'error' ? 'Read error' : prov.status === 'indicator_found' ? 'Indicator found' : 'No match'}
             </span>
           </div>
-          {prov.provider && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 8 }}><strong>Provider:</strong> {prov.provider} · Type: {prov.indicator_type} · Strength: {Math.round(prov.confidence * 100)}%</p>}
+          {prov.provider && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 8 }}><strong>Provider:</strong> {prov.provider} · Type: {prov.indicator_type} · Unverified metadata</p>}
           <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{prov.explanation}</p>
           <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(245,158,11,0.07)', borderRadius: 'var(--radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', borderLeft: '3px solid var(--warning)' }}>
             ⚠️ Provenance indicators are forensic evidence — they do not constitute definitive proof of manipulation.
@@ -242,21 +218,22 @@ export default function ResultPage() {
             <div className="stage-number complete">3</div>
             <h2 style={{ fontWeight: 700 }}>Stage 3 — ML Pattern Ensemble</h2>
             <span className="badge badge-info" style={{ marginLeft: 'auto' }}>
-              {ens.models_run}/{ens.models_available} models
+              {ens.models_run}/{ens.models_available} completed {ens.views ? " · " + ens.views + " views per model" : ""}
             </span>
           </div>
           <div style={{ marginBottom: 16 }}>
             {Object.entries(ens.models).map(([key, m]) => (
-              m.status === 'success' && (
-                <ModelBar key={key} name={MODEL_DISPLAY_NAMES[key] || key} score={m.score} />
-              )
+              m.status === 'success' ? (
+                <ModelBar key={key} name={(MODEL_DISPLAY_NAMES[key] || key) +
+                  (m.inference_ms == null ? '' : ' · ' + m.inference_ms + ' ms')} score={m.score} />
+              ) : <p key={key}>{MODEL_DISPLAY_NAMES[key] || key} · {m.status}</p>
             ))}
           </div>
           <div style={{ padding: '14px 18px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--bg-border)', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Cpu size={18} color="var(--primary)" />
               <div>
-                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Ensemble Result: {ASSESSMENT_LABELS[ens.ensemble_label as Assessment] || ens.ensemble_label}</div>
+                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Ensemble Result: {ens.ensemble_label.replaceAll('_', ' ')}</div>
                 <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Score: {Math.round(ens.ensemble_score * 100)}% · {ens.explanation}</div>
               </div>
             </div>

@@ -115,6 +115,7 @@ async def authenticate_api_key(submitted_key: str) -> dict:
             detail={"code": "API_KEY_REVOKED", "message": "This API key has been revoked."},
         )
 
+    reset_quota_if_due(row, datetime.now(timezone.utc))
     # Update last_used_at and total_requests counter
     update_api_key(
         row["id"],
@@ -136,6 +137,30 @@ async def authenticate_api_key(submitted_key: str) -> dict:
     }
 
 
+def reset_quota_if_due(row: dict, now: datetime) -> None:
+    """Roll legacy and new counters forward before touching last_used_at."""
+    month = now.astimezone(timezone.utc).strftime("%Y-%m")
+    last = row.get("last_used_at") or row["created_at"]
+    previous = row.get("quota_month") or last.astimezone(timezone.utc).strftime("%Y-%m")
+    if month != row.get("quota_month"):
+        update_api_key(row["id"], quota_month=month,
+                       requests_this_month=row["requests_this_month"] if previous == month else 0)
+
+
+def reserve_analysis(key_id: str) -> None:
+    """Single-process admission before the first upload await. Failed attempts count."""
+    row = _db_get_api_key_by_id(key_id)
+    if not row or row["status"] != "active":
+        raise HTTPException(403, "Inactive key")
+    reset_quota_if_due(row, datetime.now(timezone.utc))
+    limit = row["monthly_limit"]
+    if row["requests_this_month"] >= limit:
+        raise HTTPException(429, detail={"code": "RATE_LIMIT_EXCEEDED",
+            "message": f"Monthly request limit ({limit}) reached."},
+            headers={"X-RateLimit-Limit": str(limit), "X-RateLimit-Remaining": "0"})
+    update_api_key(key_id, requests_this_month=row["requests_this_month"] + 1)
+
+
 async def record_api_key_result(key_id: str, success: bool) -> None:
     """Increment success or failure counter for an API key."""
     row = _db_get_api_key_by_id(key_id)
@@ -147,14 +172,12 @@ async def record_api_key_result(key_id: str, success: bool) -> None:
         update_api_key(
             key_id,
             successful_requests=row["successful_requests"] + 1,
-            requests_this_month=row["requests_this_month"] + 1,
             last_used_at=now,
         )
     else:
         update_api_key(
             key_id,
             failed_requests=row["failed_requests"] + 1,
-            requests_this_month=row["requests_this_month"] + 1,
             last_used_at=now,
         )
 

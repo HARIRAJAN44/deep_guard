@@ -10,6 +10,7 @@ We call this a "model score" not a "calibrated probability" because the models
 are not explicitly probability-calibrated.
 """
 import logging
+import time
 from typing import Optional
 
 import numpy as np
@@ -40,13 +41,17 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
     Individual model failures are tolerated — the result still includes
     scores from all successfully-run models.
     """
+    unavailable = {
+        key: ModelScore(label="unavailable", score=0.5, status="unavailable")
+        for key in registry.health()
+    }
     if not registry.is_any_available():
         return EnsembleResult(
-            models={},
+            models=unavailable,
             ensemble_label="inconclusive",
             ensemble_score=0.5,
             models_run=0,
-            models_available=0,
+            models_available=len(registry.health()),
             explanation="No ML models are currently available. Analysis is inconclusive.",
         )
 
@@ -56,17 +61,17 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
     except Exception as exc:
         logger.error("Image preprocessing failed: %s", exc)
         return EnsembleResult(
-            models={},
+            models=unavailable,
             ensemble_label="inconclusive",
             ensemble_score=0.5,
             models_run=0,
-            models_available=len(registry.all_keys()),
+            models_available=len(registry.health()),
             explanation="Image preprocessing failed — ML analysis could not be completed.",
         )
 
-    model_scores: dict[str, ModelScore] = {}
+    model_scores = unavailable.copy()
     raw_scores: list[float] = []
-    models_available = 0
+    models_available = len(registry.health())
 
     logger.info("Starting ML ensemble inference on %d models...", len(registry.all_keys()))
 
@@ -74,8 +79,6 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
         loaded = registry.get(key)
         if not loaded:
             continue
-
-        models_available += 1
 
         if loaded.status != "loaded" or loaded.model is None:
             model_scores[key] = ModelScore(
@@ -87,6 +90,7 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
             continue
 
         try:
+            started = time.perf_counter()
             if getattr(loaded, "framework", "keras") == "pytorch":
                 import torch
                 tensor = torch.from_numpy(arr).permute(0, 3, 1, 2).contiguous()
@@ -108,6 +112,7 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
                 label=label,
                 score=round(raw_score, 4),
                 status="success",
+                inference_ms=round(1000 * (time.perf_counter() - started), 2),
             )
             raw_scores.append(raw_score)
             logger.info("  ✓ %s → score=%.4f (%s)", loaded.display_name, raw_score, label)
@@ -127,6 +132,7 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
             ensemble_label="inconclusive",
             ensemble_score=0.5,
             models_run=0,
+            views=len(arr),
             models_available=models_available,
             explanation="All ML models encountered errors during inference.",
         )
@@ -158,6 +164,7 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
         models=model_scores,
         ensemble_label=ensemble_label,
         ensemble_score=round(avg_score, 4),
+        views=len(arr),
         models_run=models_run,
         models_available=models_available,
         explanation=explanation,

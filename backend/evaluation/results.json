@@ -1,0 +1,895 @@
+{
+  "temperature": 1.6,
+  "variants": {
+    "contrast": {
+      "ensemble": {
+        "matrix": [
+          [
+            10,
+            14
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6316,
+        "recall": 1.0,
+        "f1": 0.7742,
+        "auc": 0.934,
+        "brier": 0.1604
+      },
+      "global": {
+        "matrix": [
+          [
+            20,
+            4
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.84,
+        "recall": 0.875,
+        "f1": 0.8571,
+        "auc": 0.9549,
+        "brier": 0.1006
+      },
+      "efficientnet_b0": {
+        "matrix": [
+          [
+            14,
+            10
+          ],
+          [
+            2,
+            22
+          ]
+        ],
+        "precision": 0.6875,
+        "recall": 0.9167,
+        "f1": 0.7857,
+        "auc": 0.8941,
+        "brier": 0.1723
+      },
+      "convnext_tiny": {
+        "matrix": [
+          [
+            8,
+            16
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "auc": 0.9427,
+        "brier": 0.1752
+      },
+      "srm_noise_cnn": {
+        "matrix": [
+          [
+            14,
+            10
+          ],
+          [
+            7,
+            17
+          ]
+        ],
+        "precision": 0.6296,
+        "recall": 0.7083,
+        "f1": 0.6667,
+        "auc": 0.7274,
+        "brier": 0.2106
+      },
+      "without_efficientnet_b0": {
+        "matrix": [
+          [
+            9,
+            15
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.6053,
+        "recall": 0.9583,
+        "f1": 0.7419,
+        "auc": 0.908,
+        "brier": 0.1657
+      },
+      "without_convnext_tiny": {
+        "matrix": [
+          [
+            13,
+            11
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.6562,
+        "recall": 0.875,
+        "f1": 0.75,
+        "auc": 0.8698,
+        "brier": 0.1749
+      },
+      "without_srm_noise_cnn": {
+        "matrix": [
+          [
+            11,
+            13
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6486,
+        "recall": 1.0,
+        "f1": 0.7869,
+        "auc": 0.9601,
+        "brier": 0.1598
+      },
+      "scaled": {
+        "matrix": [
+          [
+            10,
+            14
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6316,
+        "recall": 1.0,
+        "f1": 0.7742,
+        "auc": 0.934,
+        "brier": 0.1753
+      },
+      "verdicts": {
+        "flux": {
+          "likely_manipulated": 9,
+          "suspicious": 2,
+          "inconclusive": 1
+        },
+        "gpt": {
+          "likely_manipulated": 10,
+          "suspicious": 2
+        },
+        "iphone": {
+          "suspicious": 6,
+          "likely_authentic": 3,
+          "likely_manipulated": 1,
+          "inconclusive": 2
+        },
+        "samsung": {
+          "suspicious": 2,
+          "likely_manipulated": 1,
+          "inconclusive": 6,
+          "likely_authentic": 3
+        }
+      }
+    },
+    "cropped": {
+      "ensemble": {
+        "matrix": [
+          [
+            9,
+            15
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.6053,
+        "recall": 0.9583,
+        "f1": 0.7419,
+        "auc": 0.8576,
+        "brier": 0.1864
+      },
+      "global": {
+        "matrix": [
+          [
+            17,
+            7
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.75,
+        "recall": 0.875,
+        "f1": 0.8077,
+        "auc": 0.9184,
+        "brier": 0.1212
+      },
+      "efficientnet_b0": {
+        "matrix": [
+          [
+            12,
+            12
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.6364,
+        "recall": 0.875,
+        "f1": 0.7368,
+        "auc": 0.8177,
+        "brier": 0.195
+      },
+      "convnext_tiny": {
+        "matrix": [
+          [
+            8,
+            16
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.5897,
+        "recall": 0.9583,
+        "f1": 0.7302,
+        "auc": 0.8455,
+        "brier": 0.2313
+      },
+      "srm_noise_cnn": {
+        "matrix": [
+          [
+            14,
+            10
+          ],
+          [
+            10,
+            14
+          ]
+        ],
+        "precision": 0.5833,
+        "recall": 0.5833,
+        "f1": 0.5833,
+        "auc": 0.6771,
+        "brier": 0.2305
+      },
+      "without_efficientnet_b0": {
+        "matrix": [
+          [
+            8,
+            16
+          ],
+          [
+            2,
+            22
+          ]
+        ],
+        "precision": 0.5789,
+        "recall": 0.9167,
+        "f1": 0.7097,
+        "auc": 0.8194,
+        "brier": 0.1931
+      },
+      "without_convnext_tiny": {
+        "matrix": [
+          [
+            13,
+            11
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.6562,
+        "recall": 0.875,
+        "f1": 0.75,
+        "auc": 0.8194,
+        "brier": 0.1919
+      },
+      "without_srm_noise_cnn": {
+        "matrix": [
+          [
+            8,
+            16
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "auc": 0.8628,
+        "brier": 0.1988
+      },
+      "scaled": {
+        "matrix": [
+          [
+            9,
+            15
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.6053,
+        "recall": 0.9583,
+        "f1": 0.7419,
+        "auc": 0.8576,
+        "brier": 0.1942
+      },
+      "verdicts": {
+        "flux": {
+          "likely_manipulated": 10,
+          "suspicious": 1,
+          "inconclusive": 1
+        },
+        "gpt": {
+          "inconclusive": 2,
+          "suspicious": 2,
+          "likely_manipulated": 8
+        },
+        "iphone": {
+          "suspicious": 2,
+          "likely_authentic": 4,
+          "likely_manipulated": 2,
+          "inconclusive": 4
+        },
+        "samsung": {
+          "likely_manipulated": 3,
+          "suspicious": 4,
+          "inconclusive": 3,
+          "likely_authentic": 2
+        }
+      }
+    },
+    "original": {
+      "ensemble": {
+        "matrix": [
+          [
+            9,
+            15
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6154,
+        "recall": 1.0,
+        "f1": 0.7619,
+        "auc": 0.9549,
+        "brier": 0.1575
+      },
+      "global": {
+        "matrix": [
+          [
+            20,
+            4
+          ],
+          [
+            2,
+            22
+          ]
+        ],
+        "precision": 0.8462,
+        "recall": 0.9167,
+        "f1": 0.88,
+        "auc": 0.9566,
+        "brier": 0.0939
+      },
+      "efficientnet_b0": {
+        "matrix": [
+          [
+            13,
+            11
+          ],
+          [
+            2,
+            22
+          ]
+        ],
+        "precision": 0.6667,
+        "recall": 0.9167,
+        "f1": 0.7719,
+        "auc": 0.8958,
+        "brier": 0.1748
+      },
+      "convnext_tiny": {
+        "matrix": [
+          [
+            8,
+            16
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "auc": 0.9531,
+        "brier": 0.1722
+      },
+      "srm_noise_cnn": {
+        "matrix": [
+          [
+            17,
+            7
+          ],
+          [
+            7,
+            17
+          ]
+        ],
+        "precision": 0.7083,
+        "recall": 0.7083,
+        "f1": 0.7083,
+        "auc": 0.7622,
+        "brier": 0.1965
+      },
+      "without_efficientnet_b0": {
+        "matrix": [
+          [
+            9,
+            15
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6154,
+        "recall": 1.0,
+        "f1": 0.7619,
+        "auc": 0.9219,
+        "brier": 0.1601
+      },
+      "without_convnext_tiny": {
+        "matrix": [
+          [
+            13,
+            11
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.6562,
+        "recall": 0.875,
+        "f1": 0.75,
+        "auc": 0.8819,
+        "brier": 0.1686
+      },
+      "without_srm_noise_cnn": {
+        "matrix": [
+          [
+            9,
+            15
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6154,
+        "recall": 1.0,
+        "f1": 0.7619,
+        "auc": 0.9583,
+        "brier": 0.1614
+      },
+      "scaled": {
+        "matrix": [
+          [
+            9,
+            15
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.6154,
+        "recall": 1.0,
+        "f1": 0.7619,
+        "auc": 0.9549,
+        "brier": 0.1714
+      },
+      "verdicts": {
+        "flux": {
+          "likely_manipulated": 9,
+          "suspicious": 2,
+          "inconclusive": 1
+        },
+        "gpt": {
+          "inconclusive": 1,
+          "suspicious": 2,
+          "likely_manipulated": 9
+        },
+        "iphone": {
+          "inconclusive": 2,
+          "likely_authentic": 5,
+          "suspicious": 5
+        },
+        "samsung": {
+          "inconclusive": 3,
+          "suspicious": 2,
+          "likely_authentic": 7
+        }
+      }
+    },
+    "recompressed": {
+      "ensemble": {
+        "matrix": [
+          [
+            20,
+            4
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "auc": 1.0,
+        "brier": 0.1083
+      },
+      "global": {
+        "matrix": [
+          [
+            22,
+            2
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.913,
+        "recall": 0.875,
+        "f1": 0.8936,
+        "auc": 0.9722,
+        "brier": 0.0871
+      },
+      "efficientnet_b0": {
+        "matrix": [
+          [
+            19,
+            5
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.8214,
+        "recall": 0.9583,
+        "f1": 0.8846,
+        "auc": 0.9427,
+        "brier": 0.1216
+      },
+      "convnext_tiny": {
+        "matrix": [
+          [
+            19,
+            5
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.8214,
+        "recall": 0.9583,
+        "f1": 0.8846,
+        "auc": 0.941,
+        "brier": 0.123
+      },
+      "srm_noise_cnn": {
+        "matrix": [
+          [
+            20,
+            4
+          ],
+          [
+            9,
+            15
+          ]
+        ],
+        "precision": 0.7895,
+        "recall": 0.625,
+        "f1": 0.6977,
+        "auc": 0.8177,
+        "brier": 0.1652
+      },
+      "without_efficientnet_b0": {
+        "matrix": [
+          [
+            20,
+            4
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.8519,
+        "recall": 0.9583,
+        "f1": 0.902,
+        "auc": 0.974,
+        "brier": 0.1147
+      },
+      "without_convnext_tiny": {
+        "matrix": [
+          [
+            21,
+            3
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
+        "auc": 0.9479,
+        "brier": 0.127
+      },
+      "without_srm_noise_cnn": {
+        "matrix": [
+          [
+            18,
+            6
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "auc": 0.9896,
+        "brier": 0.1044
+      },
+      "scaled": {
+        "matrix": [
+          [
+            20,
+            4
+          ],
+          [
+            0,
+            24
+          ]
+        ],
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "auc": 1.0,
+        "brier": 0.1399
+      },
+      "verdicts": {
+        "flux": {
+          "likely_manipulated": 10,
+          "suspicious": 2
+        },
+        "gpt": {
+          "suspicious": 2,
+          "inconclusive": 1,
+          "likely_manipulated": 9
+        },
+        "iphone": {
+          "inconclusive": 6,
+          "likely_authentic": 5,
+          "suspicious": 1
+        },
+        "samsung": {
+          "inconclusive": 3,
+          "suspicious": 4,
+          "likely_authentic": 5
+        }
+      }
+    },
+    "screenshot": {
+      "ensemble": {
+        "matrix": [
+          [
+            14,
+            10
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.6774,
+        "recall": 0.875,
+        "f1": 0.7636,
+        "auc": 0.8507,
+        "brier": 0.1711
+      },
+      "global": {
+        "matrix": [
+          [
+            19,
+            5
+          ],
+          [
+            5,
+            19
+          ]
+        ],
+        "precision": 0.7917,
+        "recall": 0.7917,
+        "f1": 0.7917,
+        "auc": 0.8906,
+        "brier": 0.1323
+      },
+      "efficientnet_b0": {
+        "matrix": [
+          [
+            15,
+            9
+          ],
+          [
+            7,
+            17
+          ]
+        ],
+        "precision": 0.6538,
+        "recall": 0.7083,
+        "f1": 0.68,
+        "auc": 0.7847,
+        "brier": 0.1881
+      },
+      "convnext_tiny": {
+        "matrix": [
+          [
+            10,
+            14
+          ],
+          [
+            1,
+            23
+          ]
+        ],
+        "precision": 0.6216,
+        "recall": 0.9583,
+        "f1": 0.7541,
+        "auc": 0.9236,
+        "brier": 0.1867
+      },
+      "srm_noise_cnn": {
+        "matrix": [
+          [
+            14,
+            10
+          ],
+          [
+            9,
+            15
+          ]
+        ],
+        "precision": 0.6,
+        "recall": 0.625,
+        "f1": 0.6122,
+        "auc": 0.6892,
+        "brier": 0.2485
+      },
+      "without_efficientnet_b0": {
+        "matrix": [
+          [
+            15,
+            9
+          ],
+          [
+            2,
+            22
+          ]
+        ],
+        "precision": 0.7097,
+        "recall": 0.9167,
+        "f1": 0.8,
+        "auc": 0.8333,
+        "brier": 0.1771
+      },
+      "without_convnext_tiny": {
+        "matrix": [
+          [
+            17,
+            7
+          ],
+          [
+            7,
+            17
+          ]
+        ],
+        "precision": 0.7083,
+        "recall": 0.7083,
+        "f1": 0.7083,
+        "auc": 0.7413,
+        "brier": 0.1972
+      },
+      "without_srm_noise_cnn": {
+        "matrix": [
+          [
+            12,
+            12
+          ],
+          [
+            2,
+            22
+          ]
+        ],
+        "precision": 0.6471,
+        "recall": 0.9167,
+        "f1": 0.7586,
+        "auc": 0.8941,
+        "brier": 0.1666
+      },
+      "scaled": {
+        "matrix": [
+          [
+            14,
+            10
+          ],
+          [
+            3,
+            21
+          ]
+        ],
+        "precision": 0.6774,
+        "recall": 0.875,
+        "f1": 0.7636,
+        "auc": 0.8507,
+        "brier": 0.1798
+      },
+      "verdicts": {
+        "flux": {
+          "likely_manipulated": 10,
+          "suspicious": 1,
+          "inconclusive": 1
+        },
+        "gpt": {
+          "suspicious": 4,
+          "likely_authentic": 2,
+          "likely_manipulated": 4,
+          "inconclusive": 2
+        },
+        "iphone": {
+          "inconclusive": 4,
+          "suspicious": 4,
+          "likely_authentic": 3,
+          "likely_manipulated": 1
+        },
+        "samsung": {
+          "inconclusive": 3,
+          "likely_manipulated": 1,
+          "suspicious": 4,
+          "likely_authentic": 4
+        }
+      }
+    }
+  }
+}

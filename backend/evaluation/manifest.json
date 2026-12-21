@@ -1,0 +1,722 @@
+[
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0001.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "d32c6b8c3af6ff896c375a4275b67d536060bf86fdced0b3739aeb0e3b12ff00",
+    "file": "315321370983a290.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0002.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "2733bd0bbcca19aad9c78358dd4a1e7b28abc4724ab496f01bd8a5f1e564ebbe",
+    "file": "73332cabe52732fb.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0003.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "0e98d140285468c1185bc45b97dd8a9e620325a04cf8b296aa76896a9a144c3d",
+    "file": "b9533b487fbf30c5.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0004.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "0a329a6a8083c61d57b5e684b8e0636531da1ea4862993421aba46b8f9cbd106",
+    "file": "f44aa13d2cb26e2d.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0005.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "ec2c3363fde5ccd34dcd8c14e34b012395d3dd372f722b6af86497dab35c7de1",
+    "file": "9b8698aacbabe178.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0006.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "f1fc0259b4941dad71fdd67f2d6e63012a24c0ca6cc73115b7cdd31d6eb05552",
+    "file": "fa4b0bccd39ffaa7.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0007.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "7ef6c6a26adf5074d15d3215e7922ab0edfc7160f8014c332a4e0cd1b14ff4dd",
+    "file": "2f804d6209dc89ec.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0008.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "6655c92c8c4d43d995dabf0c745610b96f4fe651418be4462f119b2a6fc78e82",
+    "file": "61d8644b5a06865c.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0009.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "2c4a61e6bc4768a8ed17d856fdb2b163c3cb3cca6380d62033ca032c13036ba6",
+    "file": "0a4dc8bed6d368a9.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0010.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "86f2972ae4dfb87ecd71e15d840119a32b1c355743ea7c9bf6dfb3ecc71665b8",
+    "file": "5bd4ea185cdc96dc.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0011.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "12d2ed68c932eca27a020ef77b0f3bd175c2c8ddca871c4198ed5538090edac2",
+    "file": "25969859b55742b2.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0012.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "64ba7da652888790b714c9036f6b52b0b5e46c07848fa017efb2de9ac6be1ee7",
+    "file": "f04ca1486758ed0d.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0013.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "897d1eea3c725837272874e2ca226dbf622a18a3e722a39017d43ac08668cd9b",
+    "file": "200c99328ea949bf.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0014.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "f66aeffcb618d900f187ef1b97f9bbd6780cb1a1fbe38902090c5a290621e836",
+    "file": "d6efe044851135b3.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0015.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "a630d7765aab3cd4880a09620f62098eb6c23f26ced6c93b7eb8366e20daf87a",
+    "file": "56655f9582194100.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0016.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "2dcd681b393787122f44d9f8f83b350d930b3bb5cfe698efe755c492ce57cfa6",
+    "file": "1e8377178519af96.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0017.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "e9e7eb8312cb0d5757b112ff48cd635b1590d3e62efd4151eff77518999a6a26",
+    "file": "5de4f8249ecad536.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0018.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "66a56fe9dd8884e4107428538c70e1fa3cedb0b65805c25a6351af92b9297a5b",
+    "file": "1d37dfafff651454.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0019.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "4270fb7a40e75ca950d67f42a0d41fe83ef17002e415e77ab85f42a1f02a54d8",
+    "file": "03978191b3662ec6.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "flux",
+    "url": "https://huggingface.co/datasets/LukasT9/Flux-1-Dev-Images-1k/resolve/ade8147d5f10bac016d691fd2b564e877e6315f7/images/0020.png",
+    "credit": "LukasT9/Flux-1-Dev-Images-1k",
+    "sha256": "c4610b0e0a6cb2b68931e2efedbb25f50fbd9117811d534881e64f44fb74ab33",
+    "file": "66b9e1f8c19ee3a1.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_01.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "1d41405b4bd44081ab6b9e6a968bac392768165f93586fea35a29bff02a9aa3a",
+    "file": "e092f9935beded32.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_02.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "82fb304c3bb12d2ef96960e01169affd219ce9d9f61bc6da6cfb8279d04d7c45",
+    "file": "9fd5d57b954ac163.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_03.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "1c7e8fd0ba439db0d1ab216d8ace5e5a2b002ea5639e6c2312fe1190e4c836fb",
+    "file": "a5b56aa35c1ee9d9.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_04.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "3439ce77d42425950b1d7bd91920a03fc82192f6bb5a59a576387deeb53f85c1",
+    "file": "b6f4d2286189ce7b.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_05.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "bedb9afa308957e67c795b3700e5b94c794f8cb7b7b677bbc9852ff2870a6405",
+    "file": "a387a40725f1f0ca.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_06.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "3f7c37f33eec8ae033dbe29cfadf252004697540f736b5e00ee874668740bb77",
+    "file": "e0435912cc032f0e.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_07.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "101149e6799f79cc92f1d7b090651bd2ecdcfef5e67b65fc72345fd54b20e07f",
+    "file": "57f046fe59760f98.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_08.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "0167d2dfbde10fd1f8f0758b8e03c5b6bd6c1d3d51973ab8f2bb6e4b2318065e",
+    "file": "bfefee2007083bf8.img",
+    "split": "calibration",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_09.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "799a17f6b819c902b8a4fae41db31df661b5d74aa7c5f4a136f481e00d815ced",
+    "file": "2cea5aaf26eebdef.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_10.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "ac165503c4b6e6876c7ecbc24cce7e481160ad591a9608d2ede2cd3f0434fbd9",
+    "file": "f0250c4d4cbc95a6.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_11.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "74c7f64fe13b77fa206803a5e7288867799f9ff58f5a169229477b2095a38acc",
+    "file": "728f4d43a797cb9d.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_12.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "9f085b3daad66bbb7255228124e6e79dd4b966b66afb3c418d5ef6c00b2ccc2a",
+    "file": "8c4901709498f670.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_13.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "ed7b6f44bfefb68bf6ef7999cfb18bd5e99fd5569b024c2faa6ef09e972efe99",
+    "file": "97428909eb00cc72.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_14.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "2a02a02994155e8227f0302f1aaee35fa75b15c161484273c07efd6e670ba862",
+    "file": "a7b4f52a95aa7a37.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_15.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "49777f97bd0836614c79a3aa4f378994f866213def62a98ece088761d04c808c",
+    "file": "b4ef6c029bb5fcf0.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_16.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "5d597c89639c3c8a5d047cdee87fb5b28416c1d8e7024e0a7f76cf8238957c5d",
+    "file": "4be700f08698a6ca.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_17.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "7256f9c4c6db90e710f5342a526e9d5eaf7d8612414c620971e24dfb7aaf04ff",
+    "file": "9fbd0e6169e5378e.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_18.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "51d4b3414527607f5e648297a671aac263637567d29552e36f3a071344edfd9b",
+    "file": "f0d9ad61acfd4188.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_19.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "3c4eee8bee7a9ea83a47a34ffb11dcc5d462b345f7c710f57deeaa3114000665",
+    "file": "968c3ca557b9bd1a.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "gpt",
+    "url": "https://huggingface.co/datasets/a3xrfgb/gpt-image-mega-4k/resolve/693eb61df98da0ed54c6b42f131c3545812fda68/GPTIMG_20.png",
+    "credit": "a3xrfgb/gpt-image-mega-4k",
+    "sha256": "32b77fda32ab09b4af7dd27eefbe7d4ba173e20e002312e06b6aee0b38e4308f",
+    "file": "ae368c84922f8892.img",
+    "split": "test",
+    "ai": true
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/-i---i-_%2851973580641%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51973580641).jpg",
+    "sha256": "218f7b292bb36c97fafc241f9418041d5ec09dec48e2c7623fcabf8a891aaefe",
+    "file": "16e70bf5f6b19260.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/-i---i-_%2851972567392%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51972567392).jpg",
+    "sha256": "e4a11cc0dbd43181693f0ad5cbe4352810e2b9ca5260dc389c340d0c0ef0c998",
+    "file": "34260820561e45ab.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/-i---i-_%2851972578382%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51972578382).jpg",
+    "sha256": "7aa3098e5d907e680377e171fedd8d00f6be228df81c1e5bc31dae8764a4fa8e",
+    "file": "c8c5ed949549e4de.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/-i---i-_%2851974091496%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51974091496).jpg",
+    "sha256": "f080b7bc89f23addcc429bc941e93958d646c2ea5be885c7c27899b87e2a8ea4",
+    "file": "c10a2aebd735e744.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/-i---i-_%2851960227139%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51960227139).jpg",
+    "sha256": "2b1a7740070511ca019651b4afa6169d76ac0694a6cd5e35de828932ebf97024",
+    "file": "7d7fa11a523693fe.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/-i---i-_%2851970420409%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51970420409).jpg",
+    "sha256": "0b4a17932165fd1540988e3cadc76bf95523696832c504446adc7dd2662451a1",
+    "file": "06f9132c907c8716.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/-i---i-_%2851961791811%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51961791811).jpg",
+    "sha256": "a881e93a735ff8f2653bc41f9dc92e4955a82240dc16a1c33008d99ba9e74274",
+    "file": "65c780f58ec255e4.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/-i---i-_%2851973587941%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51973587941).jpg",
+    "sha256": "29201ec767ee510bddda982052ee1413f3c6749ee5feab18c24fdc2b552829a5",
+    "file": "b600f0ae3a315a97.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/-i---i-_%2851961379317%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51961379317).jpg",
+    "sha256": "0b9166d7b2ac8111e62b45b0c18dc197edc1ca29a31e4eefbae10b8d39738ce2",
+    "file": "3fc60044479bec4c.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/-i---i-_%2851972578437%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51972578437).jpg",
+    "sha256": "d0996d7942e95b51af100b2c547f0c7433c29bb35dd84f3659b1eab6e6325800",
+    "file": "f253ddb1de2272f1.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/-i---i-_%2851974134565%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51974134565).jpg",
+    "sha256": "56e133e2dfa0ceb358cba222dd2af4e9e19555caf397b91bf204aca5c991ae4f",
+    "file": "8c4c9bdc692869d6.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/-i---i-_%2851962091039%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51962091039).jpg",
+    "sha256": "26d0579acf1e62c8ea5b59ce1de75d4074b36834936a14c0de2249eed2b5f2de",
+    "file": "9abed7e763272228.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/63/-i---i-_%2851972806702%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51972806702).jpg",
+    "sha256": "c0d76c0239fce24464e210567e682bd96288a839980939f917aa50a9df073c6d",
+    "file": "b309e0c5c19e02d0.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/-i---i-_%2851974145990%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51974145990).jpg",
+    "sha256": "329cffc331c45fa3d170c80a40337a065da5c84ed891f20da9be85246acdd843",
+    "file": "44164edb6d6c40fb.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/-i---i-_%2851961856463%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51961856463).jpg",
+    "sha256": "0fac529d079a96a110f0ffa4afcf00a19d1010c1551cb38fdf82b06a8dc93bdb",
+    "file": "a9eb4853e10f781b.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/-i---i-_%2851973661818%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51973661818).jpg",
+    "sha256": "4c5aee4a8bbed1af266aa5f5dffce946a1d271752b7458e06afbf2a473aef60a",
+    "file": "7171c32850767942.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/-i---i-_%2851974651665%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51974651665).jpg",
+    "sha256": "450721b821f51fc7790bb2be00b3962b4c233719b01f56be654409281611880d",
+    "file": "f5d1436d6ad2a149.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/-i---i-_%2851973868834%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51973868834).jpg",
+    "sha256": "f084454e6af6a1204211f9b5583fb411feb008cabdab09c80590166c875cc959",
+    "file": "e3c3345d2dd1fc99.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/-i---i-_%2851960609481%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51960609481).jpg",
+    "sha256": "0e754fb1cd89ac0c4c43cd6d7272e5dd6be45c3340cfaf28ba42881f33debb6a",
+    "file": "f8f301c84b3ac402.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "iphone",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/-i---i-_%2851967225069%29.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:-i---i-_(51967225069).jpg",
+    "sha256": "ccc35839ff6ca72592812b073b60de7612c77701c5651b19e2be7ccb4b880e1f",
+    "file": "a39e6d5e8b34422c.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/20230529_130647_May_2023_in_Austria.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230529_130647_May_2023_in_Austria.jpg",
+    "sha256": "306904df696de02ec40f7a03b9df679a7ba1c996f0a08af63242cd0c05265b91",
+    "file": "910d6b9c190f2b32.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/2023_NY_Auto_Show_April_31.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2023_NY_Auto_Show_April_31.jpg",
+    "sha256": "1806b91be871f1aa3a253b377067e9952dc51fc4a7b4fe321c634c48e466029f",
+    "file": "5bc664008599269d.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/%2722-%2724_Ford_Expedition_Max_Lenovo.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:%2722-%2724_Ford_Expedition_Max_Lenovo.jpg",
+    "sha256": "e0ec4155ab37bc30fce277f9cf67d01fcb5d6595f0a577fe7f7c84107711a262",
+    "file": "632d6611dbd65428.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ee/20230529_130858_May_2023_in_Austria.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230529_130858_May_2023_in_Austria.jpg",
+    "sha256": "972f37c2a014259674e1ff7e615d0dbc91b06b8aa021fd38d3d3a8f21a5ece91",
+    "file": "79a6da8c28d71869.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/20230527_155130_May_2023_in_Switzerland.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230527_155130_May_2023_in_Switzerland.jpg",
+    "sha256": "0ee23d86dd46ffbc762fe2ce51d4c54f88d16fbf20693cd117739bdd69af1899",
+    "file": "8e871ff1ce1be33d.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/2018-2020_Ford_F-150_RTM_Extended_Cab.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2018-2020_Ford_F-150_RTM_Extended_Cab.jpg",
+    "sha256": "c6500d34baaa3c98542cabb2b38bcae93713a45092e2fc25d5d8424d10710224",
+    "file": "63dba7aed4cb86b1.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/2023_NY_Auto_Show_April_74.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2023_NY_Auto_Show_April_74.jpg",
+    "sha256": "8002aa419c8e2536bfd40084f8ad649897068abd304a5225969c7d5b9932c2e8",
+    "file": "bcfe804b692bab7d.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/20230529_130708_May_2023_in_Austria.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230529_130708_May_2023_in_Austria.jpg",
+    "sha256": "e7800c3e99a121bb438f7153fe247815850e4860b32258676c936b9f56c2333b",
+    "file": "a93525cce8ad4213.img",
+    "split": "calibration",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/20230529_130354_May_2023_in_Austria.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230529_130354_May_2023_in_Austria.jpg",
+    "sha256": "07b46a412e2e6c2f7a77706792acd5792b106a92d2f8446c3dfc32a2b6fdd60c",
+    "file": "2ae54981ca5aa616.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/20230529_130536_May_2023_in_Austria.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230529_130536_May_2023_in_Austria.jpg",
+    "sha256": "3d3c431f1845b7c546a34e4388bb80322b29d4a6542ad3716cd3dad63ecc5aa7",
+    "file": "c10700e8238ae8af.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/20230527_150755_May_2023_in_Switzerland.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230527_150755_May_2023_in_Switzerland.jpg",
+    "sha256": "489892d0448730b6a4be47ebf438de3feffe6d16522ea9e2375d126f38c5c6ad",
+    "file": "9e8b74d97d07a934.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/2023_NY_Auto_Show_April_72.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2023_NY_Auto_Show_April_72.jpg",
+    "sha256": "a725fd5a85f8e16b1c35fecc50212e844d1591ff53b098de2013e0f93bff716c",
+    "file": "1e3547715514eec9.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/2020-2022_Ford_F-250_Super_Duty_Crew_Cab_Power_Stroke_4x4.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2020-2022_Ford_F-250_Super_Duty_Crew_Cab_Power_Stroke_4x4.jpg",
+    "sha256": "c173959f1a58eb1224d3ad9b2836c7aea2b24854b11679948e6c6abc0f49413f",
+    "file": "44cf046502d65942.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/20230528_161533_May_2023_in_Switzerland.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230528_161533_May_2023_in_Switzerland.jpg",
+    "sha256": "00c97d16d2d156ee276b41d2d0973f44041e243f050be42f859611355b5414e0",
+    "file": "c32d87681266a7b9.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/2023_NY_Auto_Show_April_32.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2023_NY_Auto_Show_April_32.jpg",
+    "sha256": "c8a4a16a986a0114fbe2fe686edd9b19cd7ffd47c26611687743026636a72f8b",
+    "file": "9e9f86fbc99bcfa8.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/%2722-%2723_Hyundai_Santa_Fe_PMM.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:%2722-%2723_Hyundai_Santa_Fe_PMM.jpg",
+    "sha256": "642ff71716d718c8463b57124e14e1eee648e856547d2e9c492447254d580bcc",
+    "file": "a8dfcc8940c498d6.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/%2721-%2723_Tesla_Model_3_Les_subversifs.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:%2721-%2723_Tesla_Model_3_Les_subversifs.jpg",
+    "sha256": "e06abf08dc457a1fcfc020f94d6722097404da2e204e1efa258151d0e7269b11",
+    "file": "252959f6ced9ecd4.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/2018-2020_Tesla_Model_3_Redbutton_Photo.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2018-2020_Tesla_Model_3_Redbutton_Photo.jpg",
+    "sha256": "dd8c5385d095c462d6145c42e51ff6e5213f324d5884086b19a19e40dd9a27ed",
+    "file": "ffba83331ff4706d.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/2023_NY_Auto_Show_April_37.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:2023_NY_Auto_Show_April_37.jpg",
+    "sha256": "d448760983a76df92f32aea6ccaf0b22f6faabd0c40c471f11ce866addcb3223",
+    "file": "66dfd58eaede9fbe.img",
+    "split": "test",
+    "ai": false
+  },
+  {
+    "source": "samsung",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/20230527_155539_May_2023_in_Switzerland.jpg",
+    "credit": "https://commons.wikimedia.org/wiki/File:20230527_155539_May_2023_in_Switzerland.jpg",
+    "sha256": "d7839a9a931ce78c126a76d247c851ae9b7720973693a625650faca1575e7865",
+    "file": "8964368a907ad5f7.img",
+    "split": "test",
+    "ai": false
+  }
+]

@@ -74,7 +74,9 @@ class ModelRegistry:
         return list(self.models.keys())
 
     def health(self) -> dict:
-        return {k: v.status for k, v in self.models.items()}
+        status = {spec["key"]: "missing" for spec in MODEL_REGISTRY}
+        status.update({k: v.status if v.model is not None else "error" for k, v in self.models.items()})
+        return status
 
     def is_any_available(self) -> bool:
         return any(m.status == "loaded" for m in self.models.values())
@@ -181,7 +183,7 @@ def load_all_models(model_directory: str | Path) -> ModelRegistry:
         try:
             logger.info("Loading PyTorch model '%s' from %s on %s …", spec["display_name"], path, device)
             model = _build_pytorch_model(key)
-            ckpt = torch.load(str(path), map_location=device, weights_only=False)
+            ckpt = torch.load(str(path), map_location=device, weights_only=True)
             state_dict = ckpt.get("state_dict", ckpt) if isinstance(ckpt, dict) else ckpt
             model.load_state_dict(state_dict)
             model.to(device)
@@ -212,5 +214,5 @@ def load_all_models(model_directory: str | Path) -> ModelRegistry:
 
     _registry = ModelRegistry(models=loaded, version="v2")
     n_ok = sum(1 for m in loaded.values() if m.status == "loaded")
-    logger.info("Model loading complete — %d/%d models available.", n_ok, len(loaded))
+    logger.info("Model loading complete — %d/%d models available.", n_ok, len(MODEL_REGISTRY))
     return _registry

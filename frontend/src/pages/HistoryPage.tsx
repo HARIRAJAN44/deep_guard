@@ -74,7 +74,7 @@ export default function HistoryPage() {
                   <th>Request ID</th>
                   <th>File</th>
                   <th>Assessment</th>
-                  <th>Confidence</th>
+                  <th>Evidence score</th>
                   <th>Processing</th>
                   <th>Date</th>
                   <th></th>
@@ -110,7 +110,7 @@ export default function HistoryPage() {
                         </span>
                       </div>
                     </td>
-                    <td>{Math.round((item.assessment_confidence ?? 0) * 100)}%</td>
+                    <td>{(item.assessment_confidence ?? 0).toFixed(2)}</td>
                     <td>{item.processing_time_ms}ms</td>
                     <td style={{ fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
                       {new Date(item.created_at).toLocaleDateString()} {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

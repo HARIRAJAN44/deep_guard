@@ -7,6 +7,8 @@ Pipeline:
         → Evidence Fusion → Final Assessment
 """
 import logging
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import time
 import uuid
 from datetime import datetime, timezone
@@ -25,11 +27,17 @@ from app.services.metadata_analyzer import analyze_metadata
 from app.services.signature_detector import detect_provenance
 
 logger = logging.getLogger(__name__)
+# Serialize CPU/GPU work without blocking the API event loop or sharing model gradients.
+_inference = ThreadPoolExecutor(max_workers=1, thread_name_prefix="deepguard-inference")
+
+
+async def run_visual_job(function, *args):
+    return await asyncio.get_running_loop().run_in_executor(_inference, function, *args)
+
 
 
 # ── Evidence fusion weights ───────────────────────────────────────────────────
-# If Stage 1 finds a provenance signature → 100% Stage 1 (skip Stage 2 & 3).
-# If Stage 1 finds nothing → Stage 2 Metadata (30%) + Stage 3 ML Ensemble (70%).
+# Stage 1 text is unverified. Always run all stages in full mode.
 W_METADATA = 0.30
 W_ENSEMBLE = 0.70
 
@@ -46,22 +54,15 @@ def _fuse_evidence(
     """
     reasons: list[str] = []
 
-    if mode == "provenance" and provenance is not None:
-        if provenance.status == "indicator_found":
-            reasons.append(f"Stage 1 detected AI provenance signature for '{provenance.provider}'.")
-            return (
-                "likely_ai_generated",
-                1.0,
-                "Based on Stage 1 Provenance Analysis only, this image is assessed as: LIKELY AI-GENERATED (confidence: 100%).",
-                reasons,
-            )
-        reasons.append("No AI-generation provenance indicator was detected in metadata.")
-        return (
-            "inconclusive",
-            0.50,
-            "Based on Stage 1 Provenance Analysis only, no AI signature was found (INCONCLUSIVE).",
-            reasons,
-        )
+    marker = provenance is not None and provenance.status == "indicator_found"
+    if marker:
+        reasons.append(f"Unverified AI-related metadata ({provenance.provider}). Text fields can be edited.")
+    elif provenance is not None:
+        reasons.append(provenance.explanation)
+    if mode == "provenance":
+        if marker:
+            return "suspicious", 0.60, "AI-related text found. Run a full scan to compare visual evidence.", reasons
+        return "inconclusive", 0.50, "No conclusive evidence of origin.", reasons
 
     if mode == "metadata" and metadata is not None:
         if metadata.editing_software:
@@ -82,29 +83,21 @@ def _fuse_evidence(
         return "inconclusive", 0.50, "Stage 2 Metadata Forensics found missing or partial metadata (INCONCLUSIVE).", reasons
 
     if mode == "ensemble" and ensemble is not None:
+        if not ensemble.models_run:
+            return "inconclusive", 0.50, ensemble.explanation, [ensemble.explanation]
         ens = ensemble.ensemble_score
         reasons.append(ensemble.explanation)
         if ensemble.ensemble_label == "likely_fake":
             conf = round(min(0.95, 0.50 + abs(0.5 - ens)), 3)
-            return "likely_manipulated", conf, f"Stage 3 ML Ensemble assessed image as LIKELY MANIPULATED (confidence: {int(conf * 100)}%).", reasons
+            return "likely_manipulated", conf, "Stage 3 ML Ensemble assessed image as LIKELY MANIPULATED.", reasons
         if ensemble.ensemble_label == "likely_real":
             conf = round(min(0.95, 0.50 + abs(ens - 0.5)), 3)
-            return "likely_authentic", conf, f"Stage 3 ML Ensemble assessed image as LIKELY AUTHENTIC (confidence: {int(conf * 100)}%).", reasons
+            return "likely_authentic", conf, "Stage 3 ML Ensemble assessed image as LIKELY AUTHENTIC.", reasons
         return "inconclusive", 0.50, "Stage 3 ML Ensemble returned borderline signals (INCONCLUSIVE).", reasons
 
-    # ── Stage 1 provenance (100% power when found) ───────────────────────────
-    if provenance is not None and provenance.status == "indicator_found":
-        reasons.append(
-            f"AI provenance signature detected for '{provenance.provider}' — "
-            "flagged immediately with 100% provenance priority (Stages 2 & 3 skipped)."
-        )
-        explanation = (
-            "Based on Stage 1 provenance analysis, this image is assessed as: LIKELY AI-GENERATED "
-            "(confidence: 100%). An explicit AI-generation provenance signature was detected."
-        )
-        return "likely_ai_generated", 1.0, explanation, reasons
-
-    reasons.append("No AI-generation provenance indicator was detected in metadata (moving to Stage 2 & Stage 3 at 30%/70%).")
+    if not ensemble or not ensemble.models_run:
+        reasons.append("No visual detector completed this scan.")
+        return "inconclusive", 0.50, "Visual evidence unavailable. Check detector status and retry.", reasons
 
     fake_signal = 0.0        # 0–1, higher = more evidence of manipulation/AI
     real_signal = 0.0        # 0–1, higher = more evidence of authenticity
@@ -175,22 +168,14 @@ def _fuse_evidence(
         assessment = "suspicious"
         confidence = 0.50 + abs(net) * 0.5
 
-    # Construct explanation paragraph
-    assessment_labels = {
-        "likely_ai_generated": "LIKELY AI-GENERATED",
-        "likely_manipulated": "LIKELY MANIPULATED",
-        "likely_authentic": "LIKELY AUTHENTIC",
-        "suspicious": "SUSPICIOUS",
-        "inconclusive": "INCONCLUSIVE",
-    }
-    label_str = assessment_labels.get(assessment, assessment.upper())
-    explanation = (
-        f"Based on Stage 2 (30%) + Stage 3 (70%) forensic analysis, this image is assessed as: {label_str} "
-        f"(confidence: {int(confidence * 100)}%). "
-        "DeepGuard provides probabilistic forensic indicators — results should not be treated as "
-        "definitive proof of authenticity or manipulation."
-    )
+    if marker:
+        if ensemble.ensemble_label == "likely_fake" and net > 0.25:
+            assessment = "likely_ai_generated"
+        else:
+            assessment, confidence = "suspicious", 0.55
+            reasons.append("The combined evidence does not confirm the AI-related tag.")
 
+    explanation = f"Combined assessment: {assessment.replace('_', ' ')}. Review the evidence below."
     return assessment, round(confidence, 3), explanation, reasons
 
 
@@ -230,22 +215,18 @@ async def run_full_analysis(
         prov_raw = detect_provenance(image_bytes)
         provenance = ProvenanceResult(**prov_raw)
 
-    run_remaining = mode != "provenance" and not (
-        mode == "all" and provenance is not None and provenance.status == "indicator_found"
-    )
-
     # ── Stage 2 — Metadata ───────────────────────────────────────────────────
-    if run_remaining and mode in ("all", "metadata"):
+    if mode in ("all", "metadata"):
         logger.debug("Stage 2: metadata analysis …")
         meta_raw = analyze_metadata(image_bytes)
         metadata = MetadataResult(**meta_raw)
 
     # ── Stage 3 — ML Ensemble ────────────────────────────────────────────────
-    if run_remaining and mode in ("all", "ensemble"):
+    if mode in ("all", "ensemble"):
         logger.debug("Stage 3: ML ensemble …")
         try:
             registry = get_registry()
-            ensemble = run_ensemble(image_bytes, registry)
+            ensemble = await run_visual_job(run_ensemble, image_bytes, registry)
         except RuntimeError:
             # Models not loaded (e.g., PyTorch not installed)
             ensemble = EnsembleResult(

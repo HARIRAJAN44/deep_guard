@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
     try:
         await connect_db()
     except Exception as exc:
-        logger.error("MySQL connection failed: %s", exc)
+        logger.error("Data store initialization failed: %s", exc)
         logger.warning("Running WITHOUT database -- most endpoints will fail.")
 
     # ── ML Models ─────────────────────────────────────────────────────────────
@@ -71,13 +71,14 @@ async def _background_cleanup(interval_hours: int) -> None:
     """Periodically delete expired retained images."""
     from app.services.storage_service import cleanup_expired_files
     while True:
-        await asyncio.sleep(interval_hours * 3600)
         try:
-            deleted = await cleanup_expired_files(retention_days=7)
+            deleted = await cleanup_expired_files()
             if deleted:
                 logger.info("Background cleanup: removed %d expired file(s)", deleted)
         except Exception as exc:
             logger.error("Background cleanup error: %s", exc)
+
+        await asyncio.sleep(max(1, interval_hours) * 3600)
 
 
 # ── Application factory ───────────────────────────────────────────────────────

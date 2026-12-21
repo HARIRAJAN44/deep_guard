@@ -29,21 +29,21 @@ logger = logging.getLogger(__name__)
 SIGNATURE_REGISTRY: list[dict] = [
     {
         "provider": "C2PA AI-Generated (IPTC DigitalSourceType)",
-        "patterns": ["trainedalgorithmicmedia", "c2pa.ai_generated", "c2pa.ai_generative_training"],
+        "patterns": ["trainedalgorithmicmedia", "c2pa.ai_generated", "c2pa.ai_generated_image"],
         "type": "c2pa",
         "reliability": 0.95,
         "explanation": "C2PA Content Credentials explicitly declare 'trainedAlgorithmicMedia' (AI-generated media).",
     },
     {
         "provider": "DALL·E / OpenAI",
-        "patterns": ["openai", "dall-e", "dalle", "chatgpt", "gpt-image"],
+        "patterns": ["openai", "dall-e", "chatgpt", "gpt-image"],
         "type": "metadata",
         "reliability": 0.92,
         "explanation": "Known metadata strings associated with OpenAI's DALL·E / ChatGPT image generation service.",
     },
     {
         "provider": "Midjourney",
-        "patterns": ["midjourney", "mj-", "mjv"],
+        "patterns": ["midjourney", "midjourney.com"],
         "type": "metadata",
         "reliability": 0.85,
         "explanation": "Known metadata strings associated with Midjourney's image generation service.",
@@ -71,17 +71,10 @@ SIGNATURE_REGISTRY: list[dict] = [
     },
     {
         "provider": "Google Gemini / Imagen",
-        "patterns": ["google imagen", "imagen", "gemini", "google llc", "google ai", "synthid", "google generative"],
+        "patterns": ["google imagen", "imagen", "gemini", "google ai", "synthid", "google generative"],
         "type": "c2pa",
         "reliability": 0.92,
         "explanation": "Known provenance / C2PA strings associated with Google Gemini or Imagen AI generation.",
-    },
-    {
-        "provider": "C2PA Content Credentials",
-        "patterns": ["c2pa", "content credentials", "cai:", "contentauthenticity", "cabx_c2pa_chunk"],
-        "type": "c2pa",
-        "reliability": 0.90,
-        "explanation": "C2PA (Coalition for Content Provenance and Authenticity) provenance data detected in image container.",
     },
     {
         "provider": "AI Generated (generic)",
@@ -243,7 +236,7 @@ def detect_provenance(image_bytes: bytes) -> dict[str, Any]:
 
     for entry in SIGNATURE_REGISTRY:
         for pattern in entry["patterns"]:
-            if pattern in combined_text:
+            if re.search(r"(?<!\w)" + re.escape(pattern) + r"(?!\w)", combined_text):
                 matches.append(entry)
                 break  # one match per provider is enough
 
