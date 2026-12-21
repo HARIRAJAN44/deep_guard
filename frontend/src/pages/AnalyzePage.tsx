@@ -1,15 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Upload, X, ImageIcon, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Upload, X, ImageIcon, Loader2, AlertCircle } from 'lucide-react';
 import { analysisService, APIError, type AnalysisMode } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 
-const STAGES = [
-  { key: 'provenance', label: 'Stage 1 — Provenance Analysis', desc: 'Checking for AI generation indicators…' },
-  { key: 'metadata', label: 'Stage 2 — Metadata Forensics', desc: 'Inspecting EXIF and image metadata…' },
-  { key: 'ensemble', label: 'Stage 3 — ML Pattern Ensemble', desc: 'Running 5 trained AI pattern analyzers…' },
-  { key: 'fusion', label: 'Evidence Fusion', desc: 'Combining all signals into final assessment…' },
-];
+
 
 const ALLOWED = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const MAX_MB = 10;
@@ -27,7 +22,6 @@ export default function AnalyzePage() {
   const [mode, setMode] = useState<AnalysisMode>('all');
   const [dragging, setDragging] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const [currentStage, setCurrentStage] = useState(-1);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -54,22 +48,9 @@ export default function AnalyzePage() {
     if (!file) return;
     setAnalyzing(true);
     setError(null);
-    setCurrentStage(0);
 
     try {
-      const activeStages = mode === 'all' ? STAGES : STAGES.filter(s => s.key === mode);
-      const timer = (ms: number) => new Promise(r => setTimeout(r, ms));
-      const stageTimer = async () => {
-        for (let i = 0; i < activeStages.length; i++) {
-          setCurrentStage(i);
-          await timer(mode === 'all' ? 900 : 400);
-        }
-      };
-
-      const [result] = await Promise.all([
-        analysisService.analyzeImage(file, mode),
-        stageTimer(),
-      ]);
+      const result = await analysisService.analyzeImage(file, mode);
 
       toast('Analysis complete!', 'success');
       navigate(`/dashboard/result/${result.request_id}`, { state: { result } });
@@ -79,7 +60,6 @@ export default function AnalyzePage() {
       toast(msg, 'error');
     } finally {
       setAnalyzing(false);
-      setCurrentStage(-1);
     }
   };
 
@@ -88,8 +68,7 @@ export default function AnalyzePage() {
       <div style={{ marginBottom: 32 }}>
         <h1 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: 8 }}>Analyze Image</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
-          Upload an image to run the three-stage forensic pipeline. Results are probabilistic,
-          not definitive.
+          Choose an image to check for signs of AI generation or editing.
         </p>
       </div>
 
@@ -144,7 +123,7 @@ export default function AnalyzePage() {
                   className="input"
                   value={mode}
                   onChange={e => setMode(e.target.value as AnalysisMode)}
-                  style={{ maxWidth: 340 }}
+                  style={{ maxWidth: 360, backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)', borderColor: 'rgba(203, 59, 12, 0.4)' }}
                 >
                   {ANALYSIS_OPTIONS.map(opt => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -174,26 +153,6 @@ export default function AnalyzePage() {
               Please wait while we run the forensic pipeline
             </p>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {(mode === 'all' ? STAGES : STAGES.filter(s => s.key === mode)).map((stage, i) => (
-              <div key={stage.key} className={`stage-card${i === currentStage ? ' active' : ''}${i < currentStage ? ' complete' : ''}`}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div className={`stage-number${i === currentStage ? ' active' : ''}${i < currentStage ? ' complete' : ''}`}>
-                    {i < currentStage ? <CheckCircle2 size={14} /> : i + 1}
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{stage.label}</div>
-                    {i === currentStage && (
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{stage.desc}</div>
-                    )}
-                    {i < currentStage && (
-                      <div style={{ fontSize: '0.78rem', color: 'var(--success)', marginTop: 2 }}>Complete</div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 
@@ -209,7 +168,7 @@ export default function AnalyzePage() {
       )}
 
       {/* Info disclaimer */}
-      <div style={{ marginTop: 24, padding: '14px 18px', background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.15)', borderRadius: 'var(--radius-md)', fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+      <div style={{ marginTop: 24, padding: '14px 18px', background: 'rgba(203, 59, 12,0.06)', border: '1px solid rgba(203, 59, 12,0.15)', borderRadius: 'var(--radius-md)', fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
         ℹ️ <strong style={{ color: 'var(--text-secondary)' }}>Privacy note:</strong> By default, images are deleted immediately after analysis. You can change this per API key in Settings → API Keys.
       </div>
     </div>

@@ -198,11 +198,12 @@ class TestMetadataAnalyzer:
 class TestEnsemble:
     def _make_registry(self, scores: dict):
         from app.ml.model_loader import ModelRegistry, LoadedModel
+        import torch
+
         models = {}
         for k, score in scores.items():
-            mock_model = MagicMock()
-            import numpy as np
-            mock_model.predict = MagicMock(return_value=np.array([[score]]))
+            # PyTorch classifiers return logits for each view.
+            mock_model = MagicMock(return_value=torch.logit(torch.tensor([[score]])))
             models[k] = LoadedModel(
                 key=k,
                 display_name=k,
@@ -226,12 +227,14 @@ class TestEnsemble:
         result = run_ensemble(self._minimal_image(), registry)
         assert result.ensemble_label == "likely_real"
         assert result.models_run == 3
+        assert result.ensemble_score == pytest.approx(0.8767)
 
     def test_likely_fake(self):
         from app.ml.ensemble import run_ensemble
         registry = self._make_registry({"m1": 0.1, "m2": 0.15, "m3": 0.2})
         result = run_ensemble(self._minimal_image(), registry)
         assert result.ensemble_label == "likely_fake"
+        assert result.ensemble_score == pytest.approx(0.15)
 
     def test_empty_registry(self):
         from app.ml.model_loader import ModelRegistry

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield, TrendingUp, CheckCircle, AlertTriangle, HelpCircle, BarChart3, Key, Activity, ArrowRight } from 'lucide-react';
+import { Shield, CheckCircle, AlertTriangle, HelpCircle, Key, Activity, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { userService, usageService } from '../services/api';
-import { ASSESSMENT_LABELS, ASSESSMENT_COLORS, type Assessment } from '../types';
+import { userService, usageService, apiKeyService } from '../services/api';
+import { ASSESSMENT_LABELS, ASSESSMENT_COLORS, type Assessment, type APIKey } from '../types';
 import { AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const VERDICT_ICONS: Record<Assessment, React.ReactNode> = {
@@ -31,16 +31,28 @@ function StatCard({ icon: Icon, label, value, color }: { icon: any; label: strin
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [keys, setKeys] = useState<APIKey[]>([]);
+  const [selectedKeyId, setSelectedKeyId] = useState<string>('');
   const [stats, setStats] = useState<any>(null);
   const [usage, setUsage] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([userService.getStats(), usageService.getUsage(30)])
+    apiKeyService.listKeys()
+      .then(list => setKeys(Array.isArray(list) ? list : []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    const keyFilter = selectedKeyId || undefined;
+    Promise.all([userService.getStats(keyFilter), usageService.getUsage(30, keyFilter)])
       .then(([s, u]) => { setStats(s); setUsage(u); })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [selectedKeyId]);
+
+  const selectedKey = keys.find(k => k.id === selectedKeyId) ?? null;
 
   const pieData = stats?.assessments
     ? Object.entries(stats.assessments)
@@ -54,15 +66,64 @@ export default function DashboardPage() {
 
   return (
     <div className="animate-fade-in">
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: 6 }}>
-          Welcome back, {user?.name?.split(' ')[0]} 👋
-        </h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Here's an overview of your forensic analysis activity.</p>
+      <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
+        <div>
+          <h1 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: 6 }}>
+            Welcome back, {user?.name?.split(' ')[0]} 👋
+          </h1>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            {selectedKey
+              ? `Showing dashboard metrics for API key "${selectedKey.name}".`
+              : "Here's an overview of your forensic analysis activity."}
+          </p>
+        </div>
+
+        <div style={{ minWidth: 260 }}>
+          <label
+            className="input-label"
+            htmlFor="dashboard-key-filter"
+            style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}
+          >
+            <Key size={14} color="var(--primary)" /> Filter Dashboard by API Key
+          </label>
+          <select
+            id="dashboard-key-filter"
+            className="input"
+            value={selectedKeyId}
+            onChange={e => setSelectedKeyId(e.target.value)}
+            style={{ minWidth: 260 }}
+          >
+            <option value="">All Keys (Combined Overview)</option>
+            {keys.map(k => (
+              <option key={k.id} value={k.id}>
+                {k.name} ({k.prefix}… · {k.environment}{k.status === 'revoked' ? ' · revoked' : ''})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
+      {selectedKey && (
+        <div className="card" style={{ marginBottom: 20, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, borderColor: 'rgba(203, 59, 12,0.35)', background: 'rgba(203, 59, 12,0.06)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <Key size={18} color="var(--primary)" />
+            <span style={{ fontWeight: 700 }}>{selectedKey.name}</span>
+            <code style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{selectedKey.prefix}…</code>
+            <span className={`badge ${selectedKey.environment === 'production' ? 'badge-info' : 'badge-muted'}`}>
+              {selectedKey.environment}
+            </span>
+            <span className={`badge ${selectedKey.status === 'active' ? 'badge-success' : 'badge-danger'}`}>
+              {selectedKey.status}
+            </span>
+          </div>
+          <button className="btn btn-ghost btn-sm" onClick={() => setSelectedKeyId('')}>
+            Show All Keys
+          </button>
+        </div>
+      )}
+
       {/* Quick Action */}
-      <div className="card card-elevated" style={{ marginBottom: 28, background: 'linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(168,85,247,0.08) 100%)', borderColor: 'rgba(99,102,241,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+      <div className="card card-elevated" style={{ marginBottom: 28, background: 'var(--primary-light)', borderColor: 'rgba(203, 59, 12,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div>
           <h3 style={{ fontWeight: 700, marginBottom: 4 }}>Analyze an Image</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Run the three-stage forensic pipeline on any JPEG, PNG, or WEBP file</p>
@@ -80,7 +141,7 @@ export default function DashboardPage() {
         <StatCard icon={Activity} label="API Requests (30d)" value={loading ? '…' : usage?.total_requests ?? 0} color="var(--secondary)" />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 20, marginBottom: 28 }}>
         {/* Area chart */}
         {dailySeries.length > 0 && (
           <div className="card">
@@ -176,9 +237,19 @@ export default function DashboardPage() {
       {total === 0 && !loading && (
         <div className="card text-center" style={{ padding: 60 }}>
           <Shield size={48} color="var(--text-muted)" style={{ margin: '0 auto 16px' }} />
-          <h3 style={{ fontWeight: 700, marginBottom: 8 }}>No analyses yet</h3>
-          <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>Upload an image to start your first forensic analysis.</p>
-          <button className="btn btn-primary" onClick={() => navigate('/dashboard/analyze')}>Analyze First Image</button>
+          <h3 style={{ fontWeight: 700, marginBottom: 8 }}>
+            {selectedKey ? `No analyses for "${selectedKey.name}" yet` : 'No analyses yet'}
+          </h3>
+          <p style={{ color: 'var(--text-muted)', marginBottom: 24 }}>
+            {selectedKey
+              ? 'Requests authenticated with this API key will appear here.'
+              : 'Upload an image to start your first forensic analysis.'}
+          </p>
+          {selectedKey ? (
+            <button className="btn btn-secondary" onClick={() => setSelectedKeyId('')}>View All Keys</button>
+          ) : (
+            <button className="btn btn-primary" onClick={() => navigate('/dashboard/analyze')}>Analyze First Image</button>
+          )}
         </div>
       )}
     </div>

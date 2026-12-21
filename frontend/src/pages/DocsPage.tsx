@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Cpu, Copy, Check, Code2, Terminal, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const TABS = ['cURL', 'Python', 'JavaScript'];
 
 const CODE: Record<string, string> = {
-  cURL: `curl -X POST https://localhost:8000/api/v1/analyze/image \\
+  cURL: `curl -X POST http://localhost:8000/api/v1/analyze/image \\
   -H "Authorization: Bearer dg_live_YOUR_API_KEY" \\
   -F "file=@image.jpg"`,
   Python: `import requests
@@ -49,7 +48,7 @@ const RESPONSE_EXAMPLE = `{
     "assessment_explanation": "Based on multi-stage forensic analysis, this image is assessed as: LIKELY AI-GENERATED (confidence: 87%)...",
     "assessment_reasons": [
       "A provenance indicator associated with 'Stable Diffusion' was detected.",
-      "The ML ensemble (5 analyzers) indicates manipulated/synthetic characteristics."
+      "The ML ensemble (3 analyzers) indicates manipulated/synthetic characteristics."
     ],
     "stages": {
       "provenance": {
@@ -65,18 +64,16 @@ const RESPONSE_EXAMPLE = `{
       },
       "ensemble": {
         "models": {
-          "color_pattern": { "label": "likely_fake", "score": 0.21, "status": "success" },
-          "facial_pattern": { "label": "likely_fake", "score": 0.18, "status": "success" },
-          "texture_pattern": { "label": "likely_fake", "score": 0.09, "status": "success" },
-          "temporal_feature": { "label": "inconclusive", "score": 0.49, "status": "success" },
-          "artifact_pattern": { "label": "likely_fake", "score": 0.13, "status": "success" }
+          "efficientnet_b0": { "label": "likely_fake", "score": 0.21, "status": "success" },
+          "convnext_tiny": { "label": "likely_fake", "score": 0.18, "status": "success" },
+          "srm_noise_cnn": { "label": "likely_fake", "score": 0.09, "status": "success" }
         },
         "ensemble_label": "likely_fake",
-        "ensemble_score": 0.22,
-        "models_run": 5
+        "ensemble_score": 0.16,
+        "models_run": 3
       }
     },
-    "model_version": "v1",
+    "model_version": "v2",
     "processing_time_ms": 1240
   }
 }`;
@@ -104,7 +101,7 @@ function CodeBlock({ code, lang }: { code: string; lang: string }) {
   return (
     <div className="code-block">
       <button className="copy-btn" onClick={copy}>{copied ? '✓ Copied' : 'Copy'}</button>
-      <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{code}</pre>
+      <pre data-language={lang} style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{code}</pre>
     </div>
   );
 }
@@ -117,8 +114,7 @@ export default function DocsPage() {
       {/* Nav */}
       <nav className="nav">
         <Link to="/" className="nav-brand">
-          <Cpu size={22} color="var(--primary)" />
-          Deep<span className="logo-dot">Guard</span>
+          DeepGuard
         </Link>
         <div className="nav-links">
           <Link to="/login" className="nav-link">Sign In</Link>
@@ -126,12 +122,12 @@ export default function DocsPage() {
         </div>
       </nav>
 
-      <div style={{ display: 'flex', maxWidth: 1200, margin: '0 auto', padding: '48px 24px', gap: 40 }}>
+      <div className="docs-body" style={{ display: 'flex', maxWidth: 1200, margin: '0 auto', padding: '48px 24px', gap: 40 }}>
         {/* Sidebar TOC */}
         <aside style={{ width: 200, flexShrink: 0, position: 'sticky', top: 80, height: 'fit-content' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {['Overview', 'Authentication', 'Image Analysis', 'Response Format', 'Endpoints', 'Rate Limits', 'Privacy', 'Examples'].map(s => (
-              <a key={s} href={`#${s.toLowerCase().replace(/\s+/g, '-')}`} className="sidebar-item" style={{ fontSize: '0.85rem' }}>{s}</a>
+            {['Overview', 'Authentication', 'Image Analysis', 'Response Format', 'Endpoints', 'Rate Limits', 'Privacy'].map(s => (
+              <button key={s} onClick={() => document.getElementById(s.toLowerCase().replace(/\s+/g, '-'))?.scrollIntoView()} className="sidebar-item" style={{ fontSize: '0.85rem' }}>{s}</button>
             ))}
           </div>
         </aside>

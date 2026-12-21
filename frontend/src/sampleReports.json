@@ -1,0 +1,42 @@
+[
+  {
+    "verdict": "likely_manipulated",
+    "metadata": "missing",
+    "provenance": "no_indicator_found",
+    "scores": {
+      "efficientnet_b0": 0.0746,
+      "convnext_tiny": 0.0451,
+      "srm_noise_cnn": 0.5647
+    }
+  },
+  {
+    "verdict": "likely_manipulated",
+    "metadata": "missing",
+    "provenance": "no_indicator_found",
+    "scores": {
+      "efficientnet_b0": 0.42,
+      "convnext_tiny": 0.0982,
+      "srm_noise_cnn": 0.3313
+    }
+  },
+  {
+    "verdict": "inconclusive",
+    "metadata": "missing",
+    "provenance": "no_indicator_found",
+    "scores": {
+      "efficientnet_b0": 0.6154,
+      "convnext_tiny": 0.3221,
+      "srm_noise_cnn": 0.5302
+    }
+  },
+  {
+    "verdict": "likely_manipulated",
+    "metadata": "missing",
+    "provenance": "no_indicator_found",
+    "scores": {
+      "efficientnet_b0": 0.017,
+      "convnext_tiny": 0.0147,
+      "srm_noise_cnn": 0.6304
+    }
+  }
+]

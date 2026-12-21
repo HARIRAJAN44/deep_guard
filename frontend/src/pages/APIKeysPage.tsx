@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Key, Plus, Trash2, X, Copy, Check, Shield, AlertTriangle, Loader2 } from 'lucide-react';
+import { Key, Plus, Trash2, X, Copy, Check, Shield, Loader2 } from 'lucide-react';
 import { apiKeyService, APIError } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 import type { APIKey } from '../types';

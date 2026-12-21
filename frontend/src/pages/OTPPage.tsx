@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Cpu, Loader2, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { Loader2, RefreshCw, CheckCircle2 } from 'lucide-react';
 import { authService, APIError } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 
@@ -75,11 +75,10 @@ export default function OTPPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'radial-gradient(ellipse at top, rgba(99,102,241,0.08) 0%, var(--bg-base) 60%)' }}>
+    <div className="auth-page">
       <div style={{ width: '100%', maxWidth: 420 }}>
         <Link to="/" className="nav-brand" style={{ justifyContent: 'center', marginBottom: 40, display: 'flex' }}>
-          <Cpu size={24} color="var(--primary)" />
-          Deep<span className="logo-dot">Guard</span>
+          DeepGuard
         </Link>
 
         <div className="card card-elevated animate-fade-in text-center">

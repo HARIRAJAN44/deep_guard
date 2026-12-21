@@ -1,7 +1,9 @@
 """
 User profile routes (in-memory store).
 """
-from fastapi import APIRouter, Depends
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.db.memory_store import list_analyses_for_user
@@ -24,11 +26,14 @@ async def get_profile(credentials: HTTPAuthorizationCredentials = Depends(securi
     "/me/stats",
     summary="Get user analysis statistics",
 )
-async def get_stats(credentials: HTTPAuthorizationCredentials = Depends(security)):
+async def get_stats(
+    api_key_id: Optional[str] = Query(None, description="Filter by API key ID"),
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+):
     user = await get_current_user(credentials.credentials)
 
-    # Get all analyses for this user
-    rows = list_analyses_for_user(user.id)
+    # Get all analyses for this user (optionally filtered by API key)
+    rows = list_analyses_for_user(user.id, api_key_filter=api_key_id)
 
     # Total analyses
     total = len(rows)

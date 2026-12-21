@@ -1,46 +1,68 @@
-# DeepGuard .gitignore
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+.cloudflared/
+VeriGram-access.txt
 
 # Python
 __pycache__/
 *.py[cod]
-*.pyc
-*.pyo
 *.egg-info/
-.env
-*.h5
-*.pkl
-*.pth
-dist/
-build/
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
-uploads/
-data/
 
-# Node / Frontend
+# Frontend dependencies and generated output
 node_modules/
 dist/
-.env.local
-.env.production
+build/
+.vite/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
 
-# OS
+# Account data, OTPs, uploads and local storage
+data/
+uploads/
+backend/storage/
+deepguard_store.json
+*.sqlite*
+*.db
+*.log
+logs/
+
+# Training data, checkpoints and private demonstration packs
+general_dataset/
+model_train/
+model_train_v2/
+captured_images/
+Competition/
+DeepGuard-Competition*.zip
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.h5
+*.pkl
+*.onnx
+*.keras
+
+# Editors and OS
 .DS_Store
 Thumbs.db
 *.swp
-
-# IDE
 .vscode/
 .idea/
 *.iml
-
-# Secrets
-*.pem
-*.key
-*.cert
-
-# Logs
-*.log
-logs/

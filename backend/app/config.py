@@ -13,7 +13,7 @@ from pydantic import field_validator
 # Resolve the path to the existing trained models directory
 _BACKEND_DIR = Path(__file__).resolve().parent.parent          # backend/
 _PROJECT_ROOT = _BACKEND_DIR.parent                            # deepguard/
-_MODELS_DEFAULT = _PROJECT_ROOT.parent / "model_train"         # ../model_train (original)
+_MODELS_DEFAULT = _PROJECT_ROOT.parent / "model_train_v2"       # ../model_train_v2 (PyTorch v2 3-model ensemble)
 
 
 class Settings(BaseSettings):
@@ -76,7 +76,7 @@ class Settings(BaseSettings):
     # -- ML Models ------------------------------------------------------------
     model_directory: str = str(_MODELS_DEFAULT)
     model_input_size: int = 224        # square input dimension
-    model_version: str = "v1"
+    model_version: str = "v2"
 
     # -- CORS -----------------------------------------------------------------
     cors_origins: str = "http://localhost:5173,http://localhost:3000"

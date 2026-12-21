@@ -137,9 +137,9 @@ def _fuse_evidence(
         # ensemble_score: > 0.5 → real-leaning, < 0.5 → fake-leaning
         ens = ensemble.ensemble_score
         if ens > 0.5:
-            real_signal += W_ENSEMBLE * (ens - 0.5) * 2   # up to 0.50
+            real_signal += W_ENSEMBLE * (ens - 0.5) * 2   # up to 0.70
         else:
-            fake_signal += W_ENSEMBLE * (0.5 - ens) * 2   # up to 0.50
+            fake_signal += W_ENSEMBLE * (0.5 - ens) * 2   # up to 0.70
 
         if ensemble.ensemble_label == "likely_fake":
             reasons.append(
@@ -159,7 +159,7 @@ def _fuse_evidence(
     else:
         reasons.append("ML analysis was unavailable — no pattern analyzers ran successfully.")
 
-    # ── Final decision (50% Metadata + 50% ML) ───────────────────────────────
+    # ── Final decision (30% Metadata + 70% ML) ───────────────────────────────
     net = fake_signal - real_signal           # positive → fake, negative → real
 
     if net > 0.25:
@@ -247,7 +247,7 @@ async def run_full_analysis(
             registry = get_registry()
             ensemble = run_ensemble(image_bytes, registry)
         except RuntimeError:
-            # Models not loaded (e.g., TF not installed)
+            # Models not loaded (e.g., PyTorch not installed)
             ensemble = EnsembleResult(
                 models={},
                 ensemble_label="inconclusive",

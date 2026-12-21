@@ -130,6 +130,9 @@ export const ASSESSMENT_COLORS: Record<Assessment, string> = {
 };
 
 export const MODEL_DISPLAY_NAMES: Record<string, string> = {
+  efficientnet_b0: 'EfficientNet-B0 (Spatial Backbone)',
+  convnext_tiny: 'ConvNeXt-Tiny (7×7 Depthwise)',
+  srm_noise_cnn: 'SRM Noise-Residual CNN',
   color_pattern: 'Color-Pattern Analyzer',
   facial_pattern: 'Facial-Pattern Analyzer',
   texture_pattern: 'Texture-Pattern Analyzer',

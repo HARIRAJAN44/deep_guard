@@ -36,12 +36,16 @@ async function request<T>(
 }
 
 export class APIError extends Error {
+  code?: string;
+  status?: number;
   constructor(
     message: string,
-    public code?: string,
-    public status?: number,
+    code?: string,
+    status?: number,
   ) {
     super(message);
+    this.code = code;
+    this.status = status;
     this.name = 'APIError';
   }
 }
@@ -132,8 +136,10 @@ export const apiKeyService = {
 
 // ── Usage ─────────────────────────────────────────────────────────────────────
 export const usageService = {
-  async getUsage(days = 30) {
-    return request<any>('GET', `/usage/?days=${days}`);
+  async getUsage(days = 30, apiKeyId?: string) {
+    const params = new URLSearchParams({ days: String(days) });
+    if (apiKeyId) params.set('api_key_id', apiKeyId);
+    return request<any>('GET', `/usage/?${params}`);
   },
   async getHistory(page = 1, limit = 20, filters?: Record<string, string>) {
     const params = new URLSearchParams({ page: String(page), limit: String(limit), ...filters });
@@ -150,7 +156,8 @@ export const healthService = {
 
 // ── Users ─────────────────────────────────────────────────────────────────────
 export const userService = {
-  async getStats() {
-    return request<any>('GET', '/users/me/stats');
+  async getStats(apiKeyId?: string) {
+    const params = apiKeyId ? `?api_key_id=${encodeURIComponent(apiKeyId)}` : '';
+    return request<any>('GET', `/users/me/stats${params}`);
   },
 };

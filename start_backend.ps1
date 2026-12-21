@@ -11,27 +11,6 @@ Write-Host "  DeepGuard Backend Startup" -ForegroundColor Cyan
 Write-Host "======================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# Check MySQL
-Write-Host "Checking MySQL..." -ForegroundColor Yellow
-try {
-    $mysqlRunning = $false
-    $tcpClient = New-Object System.Net.Sockets.TcpClient
-    try {
-        $tcpClient.Connect("localhost", 3306)
-        $mysqlRunning = $true
-    } catch { }
-    finally {
-        $tcpClient.Close()
-    }
-
-    if (-not $mysqlRunning) {
-        Write-Host "  [!] MySQL does not appear to be running on port 3306." -ForegroundColor Yellow
-        Write-Host "      Start it from MySQL Workbench or run: net start MySQL80" -ForegroundColor Yellow
-    } else {
-        Write-Host "  [OK] MySQL is reachable on port 3306." -ForegroundColor Green
-    }
-} catch { }
-
 # Virtual environment
 $VenvPath = Join-Path $BackendDir ".venv"
 $PythonPath = Join-Path $VenvPath "Scripts\python.exe"

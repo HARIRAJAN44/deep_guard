@@ -1,162 +1,114 @@
-# DeepGuard — AI-Powered Deepfake & AI-Image Forensic Platform
+# DeepGuard
 
-> **Important:** DeepGuard provides **probabilistic forensic analysis**, not definitive proof.  
-> Results combine provenance inspection, EXIF metadata forensics, and a 5-model TensorFlow ensemble.
+DeepGuard checks still images for signs of AI generation or editing. It shows the evidence behind each assessment so you can distinguish a metadata match from a model prediction.
 
----
+![DeepGuard homepage with a coastal portrait and three selectable examples](docs/screenshots/deepguard-home.png)
 
-## Screenshots
+## Try it
 
-### Landing Page
-![DeepGuard Landing Page](docs/screenshots/deepguard-home.png)
+Choose a photograph on the homepage and select **See sample report**. The four examples are AI-generated. Their saved reports work without the API and include an inconclusive result.
 
-### Sign In & Sign Up (with Email OTP Verification)
-| Sign In | Create Account |
-| :---: | :---: |
-| ![DeepGuard Login](docs/screenshots/deepguard-login.png) | ![DeepGuard Signup](docs/screenshots/deepguard-signup.png) |
+For a live scan, sign in, open **Analyze**, and choose a JPEG, PNG or WebP file up to 10 MiB. Use **Run All Analyses** for the combined assessment, or isolate provenance, metadata or the model ensemble. The dashboard includes analysis history, API key management and usage filters.
 
----
+| Select an image and mode | Inspect a saved example |
+| --- | --- |
+| ![Upload preview with analysis mode selector](docs/screenshots/deepguard-upload.png) | ![Coastal portrait sample report with three model scores](docs/screenshots/deepguard-report.png) |
 
-## Three-Stage Forensic Pipeline
+<details>
+<summary>Sign-in and registration screens</summary>
 
-```text
-Uploaded Image (JPEG / PNG / WEBP)
-        │
-        ▼
-Stage 1 — Provenance & C2PA Signature Detector (100% priority if found)
-        │  Checks PNG caBX (C2PA JUMBF), tEXt/iTXt/zTXt, eXIf,
-        │  JPEG APP1/APP11/APP13/COM, EXIF, XMP, and IPTC DigitalSourceType
-        ├──▶ Indicator Found ──▶ Immediately flagged: LIKELY AI-GENERATED (100%)
-        │
-        ▼ (No signature found / stripped)
-Stage 2 — Metadata / EXIF Forensics (30% weight)
-        │  Inspects Camera Make/Model, DateTimeOriginal, GPS, Software tags
-        │
-        ▼
-Stage 3 — ML Pattern Ensemble (70% weight)
-        │  5 pre-loaded TensorFlow/Keras models (224×224 RGB)
-        │
-        ▼
-Evidence Fusion ──▶ Final Assessment + Confidence + Forensic Explanation
-```
+| Sign in | Create an account |
+| --- | --- |
+| ![Sign in](docs/screenshots/deepguard-login.png) | ![Create an account](docs/screenshots/deepguard-signup.png) |
 
-| Stage | Weight | What It Checks |
-| :--- | :--- | :--- |
-| **1 — Provenance & C2PA** | **100%** (when found) | PNG `caBX` (C2PA JUMBF), `tEXt`/`iTXt`/`zTXt`, `eXIf`, JPEG `APP11` (JUMBF), XMP/EXIF for `trainedAlgorithmicMedia`, Google Gemini/Imagen, OpenAI/DALL·E, Midjourney, Stable Diffusion, Adobe Firefly, Canva AI, RunwayML, DeepAI |
-| **2 — Metadata Forensics** | **30%** (fallback) | EXIF camera consistency (`Make`, `Model`, `DateTimeOriginal`, `GPS`) and `Software` editing/AI tool traces |
-| **3 — ML Ensemble** | **70%** (fallback) | 5 binary classifiers: `color_mismatch_model.h5`, `face_shape_model.h5`, `texture_analysis_model.h5`, `eye_blink_model.h5`, `artifact_model.h5` |
+</details>
 
----
+## How to read a result
 
-## Key Features
+1. **Provenance.** The scanner searches embedded text and container metadata for generator names and content-credential markers. In full mode, a match returns `likely_ai_generated` immediately and skips the remaining stages.
+2. **Metadata.** The scanner checks EXIF camera details, timestamps and software tags. Missing EXIF is neutral. An editing tool can raise suspicion even on a genuine photo. This stage does not end a full scan.
+3. **Visual analysis.** EfficientNet-B0 and ConvNeXt-Tiny examine RGB images. An SRM filter bank and ResNet-18 examine noise residuals. Each model sees a 224 × 224 RGB view. When both dimensions are at least 256 pixels, the model also receives two native-resolution crops. Its score averages the full view and the lowest crop score.
 
-- **4-Option Analysis Mode Selector**: Choose **Run All Analyses (Stages 1 + 2 + 3)**, **Stage 1 — Provenance & AI Signature**, **Stage 2 — Metadata / EXIF Forensics**, or **Stage 3 — ML Pattern Ensemble** from the dropdown on the Analyze page (`POST /api/v1/analyze/image?mode=all|provenance|metadata|ensemble`).
-- **Email OTP Verification (Gmail SMTP + Dev Mode)**: Real 6-digit OTP emails via `smtp.gmail.com:587` (`OTP_DEV_MODE=false`), or console OTP output in dev mode (`OTP_DEV_MODE=true`).
-- **Persistent Local Store**: Users, OTPs, API keys, usage statistics, and analysis history persist across restarts in `backend/data/deepguard_store.json`.
-- **JWT + API Key Authentication**:
-  - Web dashboard: `Authorization: Bearer <jwt_token>`
-  - External integrations (e.g., [VeriGram](https://github.com/HARIRAJAN44/verigram)): `Authorization: Bearer dg_...`
-- **Configurable Data Retention & Image Previews**:
-  - Choose `delete_immediately`, `retain_7d`, `retain_30d`, or `retain_90d` per API key.
-  - Retained images are viewable directly in **History** and **Forensic Analysis Report** (`/api/v1/analyze/{request_id}/image`).
-- **Cloudflare Tunnel Ready**: Frontend proxies `/api` to `http://127.0.0.1:8000` with `allowedHosts: true` in Vite so both `localhost` and `*.trycloudflare.com` work seamlessly.
+The ensemble averages successful model scores. Below 0.35 leans fake, above 0.65 leans real, and the middle range is inconclusive. When provenance finds no match, the [decision rules](backend/app/services/analysis_service.py) scale metadata evidence by 30% and visual evidence by 70% before comparing the signals. Metadata alone may influence the result if models are unavailable.
 
----
+**Interpret results cautiously.** A generic “Content Credentials” string can trigger the current 100% display. DeepGuard does not verify cryptographic signatures. Treat that number as a rule result. Neither that display nor a model score is a calibrated probability. Example images and validation accuracy cannot establish performance on unseen sources. Face swaps, altered regions, video and audio require separate evaluation or tooling.
 
-## Project Structure
+## Run locally
+
+The React and TypeScript frontend uses Vite. The Python API uses FastAPI, Pillow, piexif, PyTorch and torchvision. The following commands use PowerShell from the repository root. The local development setup uses Python 3.10 and Node.js 22.22.
+
+### 1. Prepare the model files
+
+Weights and training data are excluded from Git. Obtain trusted v2 checkpoints separately. Set `MODEL_DIRECTORY` in `backend/.env` to their absolute directory or use this default layout.
 
 ```text
-deepguard/
-├── backend/
-│   ├── app/
-│   │   ├── api/              # auth, analysis, api_keys, usage, health, users
-│   │   ├── db/               # memory_store.py (JSON-persisted store)
-│   │   ├── ml/               # model_loader.py, preprocessing.py, ensemble.py
-│   │   ├── models/           # Pydantic schemas
-│   │   ├── services/         # signature_detector, metadata_analyzer, analysis_service, otp_service, storage_service
-│   │   ├── utils/            # security (bcrypt/JWT/OTP), validators, logging
-│   │   └── main.py           # FastAPI app + lifespan model loading
-│   ├── .env                  # Backend & Gmail SMTP config (gitignored)
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── contexts/         # AuthContext, ToastContext
-│   │   ├── layouts/          # DashboardLayout
-│   │   ├── pages/            # Home, Login, Signup, VerifyOTP, Dashboard, Analyze, Result, History, APIKeys, Docs
-│   │   └── services/         # api.ts
-│   ├── vite.config.ts
-│   └── package.json
-└── docs/screenshots/         # README screenshots
+workspace/
+├── deep_guard/                 # this repository
+│   ├── backend/
+│   └── frontend/
+└── model_train_v2/
+    ├── efficientnet_b0.pt
+    ├── convnext_tiny.pt
+    └── srm_noise_cnn.pt
 ```
 
----
+You can preview the interface and saved examples without weights. Live visual analysis requires the checkpoints.
 
-## Quick Start
+### 2. Start the API
 
-### Prerequisites
-- Python 3.10+ (with TensorFlow 2.16.2)
-- Node.js 18+
-- Trained `.h5` models in `../../model_train`
-
-### 1. Start Backend
 ```powershell
-cd backend
+Set-Location backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) {
+    $secret = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
+    (Get-Content .env.example) -replace '^JWT_SECRET=$', "JWT_SECRET=$secret" | Set-Content .env -Encoding ascii
+}
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-- API: `http://localhost:8000`
-- Swagger Docs: `http://localhost:8000/docs`
 
-### 2. Start Frontend
+Open [API health](http://127.0.0.1:8000/api/v1/health/). Confirm that **all three** model names appear with `loaded`. Missing files can be omitted from the registry even when the top-level status says healthy. Restart the API after adding weights.
+
+The example configuration prints verification codes to the API terminal for local development. For shared environments configure SMTP, switch `OTP_DEV_MODE` off and use a private JWT secret. Never commit a populated environment file.
+
+### 3. Start the frontend in another terminal
+
 ```powershell
-cd frontend
-npm install
-npm run dev -- --port 5173 --host
-```
-- Frontend: `http://localhost:5173`
-
-### 3. Optional: Real Gmail OTP Configuration (`backend/.env`)
-```env
-OTP_DEV_MODE=false
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USE_TLS=true
-SMTP_USERNAME=your_email@gmail.com
-SMTP_PASSWORD=your_16_char_google_app_password
-SMTP_FROM=DeepGuard <your_email@gmail.com>
+Set-Location frontend
+npm ci
+npm run dev
 ```
 
----
+Open [DeepGuard](http://localhost:5173/deep_guard/). Vite forwards `/api` to port 8000. Routes use hash navigation under the `/deep_guard/` base path.
 
----
+## API example
 
-## Stage 3 Model Architecture & Training (PyTorch v2 Ensemble)
+Create a key in **API keys** and supply it through the `DEEPGUARD_API_KEY` environment variable. See [interactive API documentation](http://127.0.0.1:8000/docs) for request and response schemas.
 
-### 1. The 3 Models
-All 3 models take a `224×224×3` RGB image and output a logit converted via `sigmoid` (`> 0.50` → Real, `≤ 0.50` → Fake):
+```powershell
+curl.exe -H "Authorization: Bearer $env:DEEPGUARD_API_KEY" -F "file=@photo.jpg" "http://127.0.0.1:8000/api/v1/analyze/image?mode=all"
+```
 
-- **EfficientNet-B0** (`96.54%` val acc, `16.3 MB`): ImageNet-pretrained `MBConv` + Squeeze-and-Excitation (`SE`) attention backbone with `Dropout(0.3) → Linear(1280, 1)`. Captures multi-scale local texture and lighting cues.
-- **ConvNeXt-Tiny** (`95.56%` val acc, `111.3 MB`): ImageNet-pretrained `7×7` depthwise ConvNet with `LayerNorm` and `GELU`, capturing wide-receptive-field structural and semantic inconsistencies.
-- **SRM Noise-Residual CNN** (`78.49%` val acc, `1.57 MB`): Fixed `5×5` **Steganalysis Rich Model (`SRMConv2d`)** high-pass filter bank (`clamp([-3, 3])`) followed by 4 `Conv2d + BatchNorm + ReLU + MaxPool` blocks (`3→32→64→128→256`) → `AdaptiveAvgPool2d(1)` → `Dropout(0.3) → Linear(256, 1)`. Isolates high-frequency diffusion/upsampling noise residuals.
+The other modes are `provenance`, `metadata` and `ensemble`. The response includes a request ID, assessment, reasons, stage information and processing time.
 
-### 2. Why This Architecture
-| Alternative | Limitation | Our 3-Model Ensemble |
-| :--- | :--- | :--- |
-| **Plain MLP (`Flatten → Dense`)** | Destroys 2D spatial structure, ~231 MB/model, face-only | `Conv2d`/`MBConv` preserves 2D spatial patterns across all image types |
-| **Small Custom CNN from scratch** | Lower accuracy without pretrained features | ImageNet transfer learning reaches `95–96%+` in 8 epochs |
-| **Single Model Only** | Vulnerable to unseen generators | Combines 2 diverse spatial backbones + 1 frequency/noise-residual CNN |
-| **Heavy CLIP `ViT-L/14`** | ~1.2 GB+ size and slower CPU inference | Fits in 6 GB VRAM (RTX 4050) for training and runs fast in production |
+## Storage and deployment
 
-### 3. Dataset & Training Strategy
-- **Dataset**: `Rajarshi-Roy-research/Defactify_Image_Dataset` (`7,000` train + `1,734` validation subset pairing MS COCO real photos against SD 2.1, SDXL, SD 3, DALL·E 3, and Midjourney v6).
-- **Class Imbalance**: `BCEWithLogitsLoss(pos_weight=2.50)` weights real samples 2.5× to prevent bias toward predicting Fake.
-- **Augmentations (`RandomJPEGAndResize`)**: Random JPEG compression (`quality 40–95`) and random downscale/upscale (`0.45–0.90`) so models generalize to WhatsApp photos and screenshots.
-- **Training Setup**: PyTorch `2.11.0+cu128` on NVIDIA GeForce RTX 4050 (6 GB) with FP16 mixed precision (`autocast`), `AdamW(lr=2e-4)`, and `CosineAnnealingLR` for 8 epochs.
+- [Local persistence](backend/app/db/memory_store.py) stores accounts, OTP records, API key records, reports and usage in `backend/data/deepguard_store.json`. Use one API process. MySQL is not required for the active store.
+- Browser scans normally avoid saving the uploaded file. Report data can still persist. API keys can request image retention. The current cleanup task uses seven days for all retained files, including those marked for longer retention.
+- [GitHub Pages](.github/workflows/deploy.yml) publishes the static frontend only. Live sign-in and scans need a running API. For separate hosting, build with `VITE_API_URL` set to the HTTPS API address ending in `/api/v1` and add the frontend origin to the API's `CORS_ORIGINS`. Keep credentials out of frontend build variables.
 
----
+## Checks
 
-## Tech Stack
-- **Backend**: FastAPI, Uvicorn, Pydantic, TensorFlow 2.16.2, Pillow, piexif, NumPy, bcrypt, python-jose
-- **Frontend**: React 19, TypeScript, Vite 8, React Router, Recharts, Lucide React
+From the repository root, after installing both sets of dependencies, run
+
+```powershell
+Push-Location backend
+.\.venv\Scripts\python.exe -m pytest -q
+Pop-Location
+Push-Location frontend
+npm run build
+npm run lint
+Pop-Location
+```
+
+The backend tests exercise authentication helpers, file validation, metadata detection, simulated model outputs and decision rules. They do not measure real-world detection accuracy.

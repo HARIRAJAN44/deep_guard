@@ -1,5 +1,5 @@
 import React from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import LandingPage from './pages/LandingPage';
@@ -16,9 +16,10 @@ import NotFoundPage from './pages/NotFoundPage';
 import DashboardLayout from './layouts/DashboardLayout';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
   const { isAuthenticated, loading } = useAuth();
   if (loading) return <div className="flex items-center justify-center" style={{ minHeight: '100vh' }}><div className="animate-spin" style={{ width: 32, height: 32, border: '3px solid var(--bg-border)', borderTopColor: 'var(--primary)', borderRadius: '50%' }} /></div>;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   return <>{children}</>;
 }
 

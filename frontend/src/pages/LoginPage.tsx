@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Cpu, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { APIError } from '../services/api';
@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const { toast } = useToast();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -20,7 +21,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate('/dashboard');
+      navigate(location.state?.from === '/dashboard/analyze' ? '/dashboard/analyze' : '/dashboard', { replace: true });
     } catch (err) {
       const msg = err instanceof APIError ? err.message : 'Login failed';
       toast(msg, 'error');
@@ -33,11 +34,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'radial-gradient(ellipse at top, rgba(99,102,241,0.08) 0%, var(--bg-base) 60%)' }}>
+    <div className="auth-page">
       <div style={{ width: '100%', maxWidth: 420 }}>
         <Link to="/" className="nav-brand" style={{ justifyContent: 'center', marginBottom: 40, display: 'flex' }}>
-          <Cpu size={24} color="var(--primary)" />
-          Deep<span className="logo-dot">Guard</span>
+          DeepGuard
         </Link>
 
         <div className="card card-elevated animate-fade-in">

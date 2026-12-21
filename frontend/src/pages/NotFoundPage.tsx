@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Cpu, Home } from 'lucide-react';
+import { Home } from 'lucide-react';
 
 export default function NotFoundPage() {
   return (

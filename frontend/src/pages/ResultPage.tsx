@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, AlertTriangle, HelpCircle, Download, Shield, Info, Cpu, BarChart3, Loader2, Trash2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, CheckCircle, AlertTriangle, HelpCircle, Download, Cpu, Loader2, Trash2, RefreshCw } from 'lucide-react';
 import { analysisService, APIError } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 import { ASSESSMENT_LABELS, MODEL_DISPLAY_NAMES, type AnalysisResult, type Assessment } from '../types';
@@ -229,7 +229,7 @@ export default function ResultPage() {
             ))}
           </div>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{meta.explanation}</p>
-          <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(99,102,241,0.06)', borderRadius: 'var(--radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', borderLeft: '3px solid var(--primary)' }}>
+          <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(203, 59, 12,0.06)', borderRadius: 'var(--radius-sm)', fontSize: '0.78rem', color: 'var(--text-muted)', borderLeft: '3px solid var(--primary)' }}>
             ℹ️ EXIF metadata can be removed, modified, copied, or spoofed. Its presence or absence is evidence, not proof.
           </div>
         </div>

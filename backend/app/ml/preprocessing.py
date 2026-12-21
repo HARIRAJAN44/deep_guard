@@ -1,13 +1,4 @@
-"""
-Image preprocessing — exactly matching training-time preprocessing.
-
-Training scripts used:
-  cv2.resize(img, (224, 224))
-  img / 255.0
-  np.expand_dims(img, axis=0)
-
-We replicate that here using Pillow + NumPy (no cv2 dependency at runtime).
-"""
+"""Prepare RGB inputs for the v2 models, including native-resolution inference crops."""
 import io
 import logging
 
@@ -35,6 +26,26 @@ def preprocess_image_bytes(raw: bytes) -> np.ndarray:
     arr = np.array(img, dtype=np.float32) / 255.0          # (224, 224, 3)
     arr = np.expand_dims(arr, axis=0)                       # (1, 224, 224, 3)
     return arr
+
+
+def preprocess_multicrop_bytes(raw: bytes) -> np.ndarray:
+    """
+    Build a multi-view batch (N, 224, 224, 3) float32 in [0, 1]:
+      - View 0: Full image resized to 224x224 (global semantics)
+      - View 1: Center native-resolution 224x224 crop (preserves raw noise/VAE artifacts)
+      - View 2: Secondary native-resolution 224x224 crop (offset quadrant)
+    For small images (< 256px on either side), returns only View 0.
+    """
+    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    w, h = img.size
+    views = [img.resize(IMG_SIZE, Image.BILINEAR)]
+    if w >= 256 and h >= 256:
+        cx, cy = (w - 224) // 2, (h - 224) // 2
+        views.append(img.crop((cx, cy, cx + 224, cy + 224)))
+        qx, qy = max(0, (w - 224) // 4), max(0, (h - 224) // 4)
+        views.append(img.crop((qx, qy, qx + 224, qy + 224)))
+    arrs = [np.array(v, dtype=np.float32) / 255.0 for v in views]
+    return np.stack(arrs, axis=0)
 
 
 def get_image_dimensions(raw: bytes) -> tuple[int, int]:

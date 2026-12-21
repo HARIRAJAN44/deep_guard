@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { History, Filter, Search, ChevronLeft, ChevronRight, ArrowRight, AlertTriangle, CheckCircle, HelpCircle } from 'lucide-react';
+import { History, ChevronLeft, ChevronRight, ArrowRight, AlertTriangle, CheckCircle, HelpCircle } from 'lucide-react';
 import { usageService, APIError } from '../services/api';
 import { useToast } from '../contexts/ToastContext';
 import { ASSESSMENT_LABELS, ASSESSMENT_COLORS, type Assessment } from '../types';

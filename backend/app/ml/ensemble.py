@@ -1,6 +1,6 @@
 """
 Ensemble runner — runs all available trained models on a preprocessed image
-and produces an aggregate result via majority-weighted voting.
+and produces an aggregate result via the mean of successful model scores.
 
 Label mapping (from original main.py line 37):
   sigmoid output > 0.5  → leans toward Real
@@ -15,7 +15,7 @@ from typing import Optional
 import numpy as np
 
 from app.ml.model_loader import ModelRegistry
-from app.ml.preprocessing import preprocess_image_bytes
+from app.ml.preprocessing import preprocess_multicrop_bytes
 from app.models.analysis import EnsembleResult, ModelScore
 
 logger = logging.getLogger(__name__)
@@ -50,9 +50,9 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
             explanation="No ML models are currently available. Analysis is inconclusive.",
         )
 
-    # Preprocess image once — reuse for all models
+    # Preprocess image once (full view + native-resolution crops) — reuse for all models
     try:
-        arr = preprocess_image_bytes(image_bytes)
+        arr = preprocess_multicrop_bytes(image_bytes)
     except Exception as exc:
         logger.error("Image preprocessing failed: %s", exc)
         return EnsembleResult(
@@ -87,9 +87,22 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
             continue
 
         try:
-            prediction = loaded.model.predict(arr, verbose=0)
-            # prediction shape: (1, 1) → extract scalar
-            raw_score = float(prediction[0][0])
+            if getattr(loaded, "framework", "keras") == "pytorch":
+                import torch
+                tensor = torch.from_numpy(arr).permute(0, 3, 1, 2).contiguous()
+                if loaded.device is not None:
+                    tensor = tensor.to(loaded.device)
+                with torch.no_grad():
+                    logits = loaded.model(tensor).view(-1)
+                    probs = torch.sigmoid(logits).cpu().numpy()
+                # Combine global resized view (probs[0]) with strongest native-crop fake signal
+                if len(probs) > 1:
+                    raw_score = float(0.5 * probs[0] + 0.5 * np.min(probs[1:]))
+                else:
+                    raw_score = float(probs[0])
+            else:
+                prediction = loaded.model.predict(arr, verbose=0)
+                raw_score = float(prediction[0][0])
             label = _score_to_label(raw_score)
             model_scores[key] = ModelScore(
                 label=label,
@@ -118,7 +131,7 @@ def run_ensemble(image_bytes: bytes, registry: ModelRegistry) -> EnsembleResult:
             explanation="All ML models encountered errors during inference.",
         )
 
-    # ── Weighted majority vote ────────────────────────────────────────────────
+    # ── Equal-weight average ────────────────────────────────────────────────
     # Average of raw sigmoid scores
     avg_score = float(np.mean(raw_scores))
     ensemble_label = _score_to_label(avg_score)
